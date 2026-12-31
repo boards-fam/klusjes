@@ -198,9 +198,10 @@ input,select{width:100%;min-height:44px;padding:6px 10px;border:2px solid #2a1f3
  </div>
 </div></dialog>
 <dialog id="alarm" aria-labelledby="at"><div id="af"></div><h2 id="at"></h2><p>Zet het scherm nu uit.</p><button class="pill" id="aok">Oké, geluid uit</button></dialog>
-<footer><div><p id="save">De klusjes beginnen elke dag opnieuw. De centjes blijven staan.</p><span id="versie">Versie 11</span><button class="pill light" id="install" hidden>Zet op startscherm</button><button class="pill light" id="open">Voor ouders</button></div></footer>
+<footer><div><p id="save">De klusjes beginnen elke dag opnieuw. De centjes blijven staan.</p><span id="versie">Versie 12</span><button class="pill light" id="install" hidden>Zet op startscherm</button><button class="pill light" id="open">Voor ouders</button></div></footer>
 <dialog id="dlg" aria-labelledby="dt"><div class="bar"><h2 id="dt">Aanpassen</h2><button class="pill" id="close">Klaar</button></div><div class="nav" id="nav"></div><div id="undo" role="status" hidden><span id="undot"></span><button class="pill light" id="undob">Terugzetten</button></div><div class="set" id="set" style="padding-top:0"></div></dialog>
 <dialog id="pin" aria-labelledby="pt"><h2 id="pt">Pincode</h2><p id="pm" aria-live="polite"></p><div class="dots" id="dots"></div><div class="keys" id="keys"></div></dialog>
+<dialog id="link" aria-labelledby="lt"><div class="start set"><h2 id="lt">Dit apparaat koppelen?</h2><p style="margin-top:10px">Het bord van je gezin komt op dit apparaat. Wat hier nu staat, wordt vervangen. Je namen en pincode blijven.</p><p style="margin-top:10px">Is er nog geen gezinsbord? Dan wordt dit bord het gezinsbord.</p><div class="btns" style="margin-top:4px"><button class="pill" id="linkyes">Koppelen</button><button class="pill light" id="linkno" style="border:2px solid">Niet nu</button></div></div></dialog>
 <dialog id="start" aria-labelledby="st"><form class="start set" id="sf" autocomplete="off"><h2 id="st">Welkom!</h2><p>Dit vul je één keer in. Het blijft op dit apparaat.</p>
 <label for="n1">Naam van kind 1 (olifant)</label><input id="n1" maxlength="14" required>
 <label for="n2">Naam van kind 2 (vleermuis)</label><input id="n2" maxlength="14" required>
@@ -275,40 +276,152 @@ const copy=o=>JSON.parse(JSON.stringify(o));
 const load=k=>{try{return JSON.parse(localStorage.getItem('klus:'+k))}catch{return null}};
 const keep=(k,v)=>{try{localStorage.setItem('klus:'+k,JSON.stringify(v))}catch{}};
 const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-let today=dayKey(new Date()), db=null, waiting=!!window.claude?.use, stops=[];
+let today=dayKey(new Date()), born=Date.now();
 const S={}, slots={};
 /* oudere borden hadden geen ids: het volgnummer wordt dan het id, zodat afgevinkte klusjes blijven kloppen */
-const fix=(n,v)=>{v={...blank(n),...copy(v||{})};if(n==='config')[v.chores.een,v.chores.twee,v.rewards,v.rules,v.jobs].forEach(l=>l.forEach((c,i)=>c.id??=String(i))),v.rewards.forEach(w=>w.m??=w.i==='scherm'?5:0);return v};
+/* spaarpot: het bedrag is altijd de som van de regels (log) plus wat ooit is opgeruimd (b) */
+const paid=e=>!e.id&&!e.fix;
+const total=s=>s.log.reduce((a,e)=>({bal:a.bal+e.c,sum:a.sum+(paid(e)?0:e.c)}),{bal:0,sum:0});
+function tidy(s,old){
+ const now=Date.now(),n=s.log.length;
+ s.log.forEach((e,i)=>{e.z??=old?n-i:now;if(!e.id)e.u??='x'+e.z});
+ const t=total(s);
+ if(old&&!s.b0){s.b={bal:s.bal-t.bal,sum:s.sum-t.sum};s.b0=1}
+ s.bal=Math.max(0,s.b.bal+t.bal);s.sum=Math.max(0,s.b.sum+t.sum);
+}
+const fix=(n,v)=>{v={...blank(n),...copy(v||{})};if(n==='config')[v.chores.een,v.chores.twee,v.rewards,v.rules,v.jobs].forEach(l=>l.forEach((c,i)=>c.id??=String(i))),v.rewards.forEach(w=>w.m??=w.i==='scherm'?5:0);
+ if(n==='een'||n==='twee')v.picks.forEach((x,i)=>x.pid??='p0'+i);
+ if(n[0]==='m')tidy(v,true);return v};
 const path=n=>n==='config'?'board/config':n[0]==='m'?'money/'+n.slice(1):`days/${today}-${n}`;
 const ALL=['config','een','twee','meen','mtwee']; /* meen en mtwee zijn de spaarpotten, in centen */
-const blank=n=>n==='config'?copy(DEF):n[0]==='m'?{bal:0,sum:0,log:[]}:{done:{},picks:[],scr:{used:0,start:0}};
-const begin=n=>{const p=path(n);S[n]=fix(n,load(p));slots[n]={p,ready:false,ops:[],busy:false,again:false}};
+const blank=n=>n==='config'?copy(DEF):n[0]==='m'?{bal:0,sum:0,log:[],b:{bal:0,sum:0}}:{done:{},picks:[],scr:{used:0,start:0}};
+const begin=n=>{const p=path(n);S[n]=fix(n,load(p));slots[n]={p}};
 ALL.forEach(begin);
 
 const say=t=>$('save').textContent=t;
-async function push(n,s=slots[n]){
- if(s.busy){s.again=true;return}
- s.busy=true;
- try{do{s.again=false;await db.doc(s.p).set(copy(slots[n]===s?S[n]:load(s.p)))}while(s.again);say('De klusjes beginnen elke dag opnieuw. De centjes blijven staan.')}
- catch{say('Alleen op dit apparaat bewaard: delen lukt nu niet.')}
- s.busy=false;
-}
 function change(n,fn){
- fn(S[n]);keep(slots[n].p,S[n]);
- if(slots[n].ready)push(n);else slots[n].ops.push(fn);
- draw(n);
+ fn(S[n]);if(n[0]==='m')tidy(S[n]);keep(slots[n].p,S[n]);
+ draw(n);queue();
 }
-function listen(n){
- const s=slots[n];
- stops.push(db.doc(s.p).onSnapshot(snap=>{
-  if(slots[n]!==s||s.busy||snap.metadata?.fromCache)return;
-  const first=!s.ready;s.ready=true;
-  if(snap.exists){S[n]=fix(n,snap.data());if(first)s.ops.forEach(f=>f(S[n]))}
-  keep(s.p,S[n]);
-  if(first&&s.ops.length)push(n);
-  s.ops=[];draw(n);
- },()=>say('Alleen op dit apparaat bewaard: delen lukt nu niet.')));
+
+/* ---------- apparaten gelijk houden (Firebase Realtime Database) ----------
+   Elk document wordt een platte lijst 'pad' -> waarde. We onthouden de laatst gedeelde stand (basis) en
+   sturen alleen het verschil, zodat apparaten elkaar niet overschrijven, ook na een tijd zonder internet.
+   Namen, pincode en resetcode worden nooit gedeeld. */
+const LINK=/^https:\/\/[\w.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$|^http:\/\/localhost:\d+\/\?ns=[\w-]+$/,CODE=/^[\w-]{24,64}$/;
+const Y={cfg:load('sync'),srv:null,es:null,live:false,last:0,busy:false,again:false,timer:0,bad:''};
+const drop=k=>{try{localStorage.removeItem('klus:'+k)}catch{}};
+const LS=[['chores','een'],['chores','twee'],['rewards'],['rules'],['jobs']];
+const at=(o,ks)=>ks.reduce((a,k)=>a?.[k],o);
+const num=(x,d=0)=>Number.isFinite(+x)?+x:d;
+const time=x=>/^\d\d:\d\d$/.test(x)?x:'',date=x=>/^\d{4}-\d\d-\d\d$/.test(x)?x:'';
+const flat=(o,pre='',out={})=>{for(const k in o||{}){const v=o[k];if(v&&typeof v==='object')flat(v,pre+k+'/',out);else if(v!=null)out[pre+k]=v}return out};
+const deep=f=>{const o=Object.create(null);for(const p in f){const ks=p.split('/'),l=ks.pop();let a=o;for(const k of ks)a=typeof a[k]==='object'?a[k]:a[k]=Object.create(null);a[l]=f[p]}return o};
+const lkey=e=>e.id?`${e.d}-${e.id}`:e.u;
+function enc(n,s){
+ const o={};
+ if(n==='config'){
+  for(const ks of LS)at(s,ks).forEach((c,i)=>{const{id,...x}=c;for(const f in x)o[[...ks,'k'+id,f].join('/')]=x[f];o[[...ks,'k'+id,'o'].join('/')]=i});
+  o.per=s.per;s.times.forEach((t,d)=>{for(const f of['up','een','twee'])o[`times/k${d}/${f}`]=t[f]});
+  for(const k in KIDS){const c=s.screen[k];o[`screen/${k}/base`]=c.base;o[`screen/${k}/until`]=c.until;o[`screen/${k}/adj`]=c.adj.d+'|'+c.adj.m}
+ }else if(n[0]==='m'){
+  for(const e of s.log)for(const f in e)if(e[f]!=null)o[`log/${lkey(e)}/${f}`]=e[f];
+  if(s.b.bal||s.b.sum){o['b/bal']=s.b.bal;o['b/sum']=s.b.sum}
+ }else{
+  for(const k in s.done)o['done/k'+k]=true;
+  for(const x of s.picks)for(const f in x)if(f!=='pid'&&x[f]!=null)o[`picks/${x.pid}/${f}`]=x[f];
+  if(s.scr.used||s.scr.start)o.scr=s.scr.used+'|'+s.scr.start;
+ }
+ return o;
 }
+function dec(n,f){
+ const o=deep(f);
+ if(n==='config'){
+  const v={chores:{},pin:S.config.pin,per:num(o.per,1)||1};
+  for(const ks of LS){const l=Object.entries(at(o,ks)||{}).filter(([,c])=>c?.t&&c.i).map(([k,c])=>{const{o:q,...x}=c;return{q:num(q),x:{...x,t:String(x.t),i:String(x.i),id:k.slice(1),...('c'in x?{c:num(x.c)}:{}),...('m'in x?{m:num(x.m)}:{})}}}).sort((a,b)=>a.q-b.q||(a.x.id<b.x.id?-1:1)).map(c=>c.x);
+   if(ks[1])v[ks[0]][ks[1]]=l;else v[ks[0]]=l}
+  v.times=DAYS.map((_,d)=>{const t=o.times?.['k'+d]||{};return{up:time(t.up),een:time(t.een),twee:time(t.twee)}});
+  v.screen={};for(const k in KIDS){const c=o.screen?.[k]||{},[d,m]=String(c.adj||'|0').split('|');v.screen[k]={base:num(c.base,30),until:date(c.until),adj:{d:date(d),m:num(m)}}}
+  return fix(n,v);
+ }
+ if(n[0]==='m'){
+  const log=Object.entries(o.log||{}).filter(([,e])=>date(e?.d)&&e.c!=null).map(([,e])=>({...e,c:num(e.c),z:num(e.z),t:String(e.t||'')})).sort((a,b)=>b.z-a.z);
+  const v={bal:0,sum:0,log,b:{bal:num(o.b?.bal),sum:num(o.b?.sum)},b0:1};tidy(v);return v;
+ }
+ const v=blank(n);for(const k in o.done||{})v.done[k.slice(1)]=true;
+ v.picks=Object.entries(o.picks||{}).filter(([,x])=>x?.t).map(([pid,x])=>({...x,t:String(x.t),m:num(x.m),pid})).sort((a,b)=>a.pid<b.pid?-1:1);
+ const[u,t]=String(o.scr||'0|0').split('|');v.scr={used:num(u),start:num(t)};return v;
+}
+const diff=(a,b)=>{const d={};for(const k in b)if(a[k]!==b[k])d[k]=b[k];for(const k in a)if(!(k in b))d[k]=null;return d};
+const add=(a,d)=>{const o={...a};for(const k in d)if(d[k]===null)delete o[k];else o[k]=d[k];return o};
+const base=p=>load('basis:'+p)||{};
+const where=()=>{const u=new URL(Y.cfg.u);u.pathname='/gezin/'+Y.cfg.c+'.json';return u.href};
+const REST='De klusjes beginnen elke dag opnieuw. De centjes blijven staan.';
+function status(){
+ const t=!Y.cfg?'':Y.bad||(Y.live?'Gekoppeld. Alle apparaten lopen gelijk.':'Geen verbinding. Wijzigingen worden later gedeeld.');
+ say(t?t+' De klusjes beginnen elke dag opnieuw.':REST);if($('state'))$('state').textContent=t||'Dit apparaat is niet gekoppeld.';
+}
+function queue(ms=300){if(!Y.cfg?.ok)return;clearTimeout(Y.timer);Y.timer=setTimeout(flush,ms)}
+async function flush(){
+ const cfg=Y.cfg;if(!cfg?.ok)return;if(Y.busy){Y.again=true;return}
+ const body={},parts={};
+ for(const n of ALL){const p=slots[n].p,d=diff(base(p),enc(n,S[n]));if(Object.keys(d).length){parts[p]=d;for(const k in d)body[p+'/'+k]=d[k]}}
+ for(const k in Y.srv?.days||{})if(date(k.slice(0,10))&&k.slice(0,10)<plus(today,-7))body['days/'+k]=null;
+ if(!Object.keys(body).length)return;
+ Y.busy=true;let good=false;
+ try{const a=await fetch(where(),{method:'PATCH',body:JSON.stringify(body)});good=a.ok;Y.bad=a.status===401||a.status===403?'De koppeling wordt geweigerd. Controleer de koppellink.':''}catch{}
+ Y.busy=false;if(Y.cfg!==cfg)return;
+ if(good)for(const p in parts)keep('basis:'+p,add(base(p),parts[p]));
+ status();
+ if(!good)queue(15000);else if(Y.again){Y.again=false;queue(0)}
+}
+function merge(){
+ const first=!Y.cfg.ok,known=!!Y.srv?.board;
+ if(first){Y.cfg.ok=true;keep('sync',Y.cfg)}
+ const news=[];
+ for(const n of ALL){
+  const p=slots[n].p,f=flat(at(Y.srv,p.split('/'))),mine=enc(n,S[n]);
+  /* een nieuw apparaat neemt het gezinsbord over; is er nog geen, dan wordt dit bord het gezinsbord */
+  const d=first?(known?{}:mine):diff(base(p),mine);
+  const theirs=n==='config'&&!Object.keys(f).length?{}:enc(n,dec(n,f)),now=add(theirs,d);
+  keep('basis:'+p,theirs);
+  if(Object.keys(diff(mine,now)).length){S[n]=dec(n,now);keep(p,S[n]);news.push(n)}
+ }
+ if(news.includes('config'))draw('config');else news.forEach(draw);
+ const e=document.activeElement;if(news.length&&$('dlg').open&&!(e&&$('set').contains(e)&&/INPUT|SELECT/.test(e.tagName)))settings();
+ queue(0);
+}
+function put(path,v){
+ const ks=path.split('/').filter(Boolean);if(!ks.length){Y.srv=v;return}
+ if(!Y.srv||typeof Y.srv!=='object')Y.srv={};let a=Y.srv;const l=ks.pop();for(const k of ks)a=a[k]&&typeof a[k]==='object'?a[k]:a[k]={};
+ if(v===null)delete a[l];else a[l]=v;
+}
+function connect(){
+ Y.es?.close();Y.live=false;if(!Y.cfg){status();return}
+ const es=Y.es=new EventSource(where());Y.last=Date.now();
+ const got=patch=>e=>{if(Y.es!==es)return;Y.last=Date.now();const{path,data}=JSON.parse(e.data);
+  if(patch)for(const k in data)put(path+'/'+k,data[k]);else put(path,data);
+  Y.live=true;Y.bad='';status();merge()};
+ es.addEventListener('put',got(false));es.addEventListener('patch',got(true));es.addEventListener('keep-alive',()=>{Y.last=Date.now()});
+ const refused=()=>{if(Y.es!==es)return;es.close();Y.live=false;Y.bad='De koppeling wordt geweigerd. Controleer de koppellink.';status()};
+ es.addEventListener('cancel',refused);
+ es.onerror=async()=>{if(Y.es!==es)return;Y.live=false;status();
+  if(es.readyState===2){try{const u=new URL(where());u.searchParams.set('shallow','true');const a=await fetch(u);if(a.status===401||a.status===403){refused();return}}catch{}
+   setTimeout(()=>{if(Y.es===es)connect()},15000)}};
+ status();
+}
+let hid=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(Y.cfg&&Date.now()-hid>20000){born=Date.now();connect()}});
+addEventListener('online',()=>{if(Y.cfg)connect()});
+const readLink=t=>{const m=String(t).trim().match(/#koppel=([^~\s]+)~([\w-]+)$/);if(!m)return null;try{const u=decodeURIComponent(m[1]);return LINK.test(u)&&CODE.test(m[2])?{u,c:m[2]}:null}catch{return null}};
+const myLink=()=>location.origin+location.pathname+'#koppel='+encodeURIComponent(Y.cfg.u)+'~'+Y.cfg.c;
+function unlink(){Y.es?.close();Object.assign(Y,{cfg:null,es:null,srv:null,live:false,bad:''});clearTimeout(Y.timer);drop('sync');try{Object.keys(localStorage).filter(k=>k.startsWith('klus:basis:')).forEach(k=>localStorage.removeItem(k))}catch{}status()}
+let offer=null;
+function askLink(l){offer=l;if(l&&!$('start').open&&!$('link').open)$('link').showModal()}
+$('linkyes').onclick=()=>{const l=offer;offer=null;$('link').close();if(!l)return;unlink();Y.cfg={...l,ok:false};keep('sync',Y.cfg);connect();if($('dlg').open)settings()};
+$('linkno').onclick=()=>{offer=null;$('link').close()};
+/* oude dagen op dit apparaat opruimen */
+try{const old=dayKey(new Date(Date.now()-8*864e5));for(const k of Object.keys(localStorage)){const m=k.match(/^klus:(?:basis:)?days\/(\d{4}-\d\d-\d\d)/);if(m&&m[1]<old)localStorage.removeItem(k)}}catch{}
 
 /* ---------- klok ---------- */
 const hand=(deg,len,w,c)=>`<path d="M100 100V${100-len}" transform="rotate(${deg} 100 100)" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -392,7 +505,8 @@ function rules(){$('rules').innerHTML=S.config.rules.map(r=>`<li>${ic(r.i)}<span
 const euro=c=>'€\u00a0'+(c/100).toFixed(2).replace('.',',');
 const purse=k=>S['m'+k];
 const claim=(k,id)=>purse(k).log.find(e=>e.id===id&&e.d===today);
-const trim=s=>{s.log=s.log.slice(0,60)};
+/* heel oude regels worden bij elkaar opgeteld, zodat de lijst kort blijft */
+const trim=s=>{if(s.log.length<=150)return;const old=plus(today,-60),t=total({log:s.log.filter(e=>e.d<old)});s.b={bal:s.b.bal+t.bal,sum:s.b.sum+t.sum};s.log=s.log.filter(e=>e.d>=old)};
 function jar(c){
  const n=Math.min(30,Math.ceil(c/10));
  return `<svg viewBox="0 0 120 140" aria-hidden="true"><rect x="12" y="26" width="96" height="108" rx="20" fill="#fff" fill-opacity=".75"/>${[...Array(n)].map((_,i)=>`<ellipse cx="${28+i%5*16}" cy="${122-Math.floor(i/5)*14-(i%2)*4}" rx="11" ry="8" fill="#ffc21a" stroke="#a8740a" stroke-width="2.500"/>`).join('')}<rect x="12" y="26" width="96" height="108" rx="20" fill="none" stroke="#2a1f3d" stroke-width="5"/><rect x="22" y="8" width="76" height="20" rx="7" fill="#e0573d" stroke="#2a1f3d" stroke-width="5"/><path d="M48 18h24" stroke="#2a1f3d" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -419,11 +533,11 @@ for(const k in KIDS)$(k).addEventListener('click',e=>{
  if(c!=null){const on=!S[k].done[c];if(on)popped=k+c;
   change(k,s=>{if(on)s.done[c]=true;else delete s.done[c];
    const max=earned(k,s);if(!on&&s.picks.length>max)s.picks.length=max})}
- else if(r!=null&&earned(k)>S[k].picks.length){const x=copy(S.config.rewards.find(w=>w.id===r));change(k,s=>{s.picks.push(x)})}
+ else if(r!=null&&earned(k)>S[k].picks.length){const x={...copy(S.config.rewards.find(w=>w.id===r)),pid:'p'+Date.now()+Math.random().toString(36).slice(2,5)};change(k,s=>{s.picks.push(x)})}
  else if(p!=null)change(k,s=>{s.picks.splice(p,1)});
 });
 
-const was={},born=Date.now();let ring=0,rings=0,lock=null;
+const was={};let ring=0,rings=0,lock=null;
 /* houd het scherm aan zolang een timer loopt, als het apparaat dat toestaat */
 async function awake(){const on=Object.keys(KIDS).some(k=>S[k].scr.start);
  try{if(on&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen');else if(!on&&lock){lock.release();lock=null}}catch{}}
@@ -439,7 +553,7 @@ function alarm(k){
 $('aok').onclick=()=>$('alarm').close();$('alarm').addEventListener('close',()=>clearInterval(ring));
 function watch(k){
  /* wacht kort op de gedeelde stand, anders gaat een elders gepauzeerde timer ten onrechte af */
- if((waiting||(db&&!slots[k].ready))&&Date.now()-born<10000)return;
+ if(Y.cfg&&!Y.live&&Date.now()-born<10000)return;
  const on=!!S[k].scr.start;
  if(on&&blocked(k)){halt(k);was[k]=false;return}
  if((on||was[k])&&rest(k)<=0&&!blocked(k)){if(on)halt(k);was[k]=false;awake();alarm(k);return}
@@ -465,8 +579,9 @@ let lastMin='';
 function tick(){
  const now=new Date(),h=now.getHours(),m=now.getMinutes();
  $('clock').innerHTML=face(h,m,{s:now.getSeconds(),rim:h>=20||h<6?'#d9d5ff':'#ffd147'});
- if(dayKey(now)!==today){today=dayKey(now);stops.forEach(f=>f?.());stops=[];ALL.forEach(begin);if(db)ALL.forEach(listen);draw('config')}
+ if(dayKey(now)!==today){today=dayKey(now);ALL.forEach(begin);draw('config');if(Y.cfg?.ok&&Y.srv)merge()}
  watch('een');watch('twee');
+ if(Y.cfg&&!document.hidden&&Y.live&&Date.now()-Y.last>90000)connect();
  const mk=today+h+':'+m;if(mk===lastMin)return;lastMin=mk;
  $('dig').textContent=pad(h)+':'+pad(m);
  $('date').textContent=now.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});orb(now);
@@ -542,13 +657,14 @@ const PARTS={
  geld:['Centjes',()=>`${purseSet('een')}${purseSet('twee')}<h3>Klussen voor centjes</h3>${editor('job')}`],
  bed:['Bedtijden',()=>`<div class="times"><span></span><b>Naar boven</b><b>${KIDS.een}</b><b>${KIDS.twee}</b>${[1,2,3,4,5,6,0].map(d=>`<b>${DAYS[d]}</b>${['up','een','twee'].map(f=>`<input type="time" id="t-${d}-${f}" data-d="${d}" data-f="${f}" value="${esc(S.config.times[d][f])}" aria-label="${DAYS[d]} ${f==='up'?'naar boven':KIDS[f]}">`).join('')}`).join('')}</div>`],
  regel:['Huisregels',()=>editor('rule')],
+ app:['Apparaten',()=>`<p id="state" role="status"></p>${Y.cfg?'<div class="chips"><button class="pill" data-do="share">Koppellink kopiëren</button><button class="chip" data-do="unlink">Dit apparaat ontkoppelen</button></div><p>Stuur de koppellink alleen naar mensen die mogen meedoen. Iedereen met de link kan het bord zien en aanpassen. Namen, pincode en resetcode worden niet gedeeld.</p>':'<p style="margin:12px 0 8px"><label for="paste">Plak hier de koppellink</label><input id="paste" autocomplete="off"></p><button class="pill" data-do="link">Koppelen</button>'}`],
  pin:['Pincode en namen',()=>'<p style="margin-bottom:12px">Kies een nieuwe pincode van 4 cijfers.</p><button class="pill" data-do="pin">Pincode wijzigen</button><h3>Namen</h3><p style="margin-bottom:12px">Pas hier de namen van de kinderen aan.</p><button class="pill" data-do="names">Namen wijzigen</button>']
 };
 let part='scherm',back=null;
 function settings(){
  const act=document.activeElement?.id;
  $('nav').innerHTML=Object.entries(PARTS).map(([k,[n]])=>`<button id="nav-${k}" data-part="${k}" aria-pressed="${k===part}">${n}</button>`).join('');
- $('set').innerHTML=PARTS[part][1]();if(act)$(act)?.focus({preventScroll:true});
+ $('set').innerHTML=PARTS[part][1]();status();if(act)$(act)?.focus({preventScroll:true});
 }
 const undo=(t,fn)=>{back=fn;$('undo').hidden=!fn;$('undot').textContent=t||''};
 $('undob').onclick=()=>{const f=back;undo();f?.();settings()};
@@ -584,6 +700,9 @@ $('set').addEventListener('click',e=>{
  else if(act==='del'){const i=LISTS[l](S.config).findIndex(o=>o.id===id);if(i<0)return;const o=copy(LISTS[l](S.config)[i]);
   change('config',c=>{const L=LISTS[l](c),j=L.findIndex(x=>x.id===id);if(j>=0)L.splice(j,1)});
   undo(`${o.t} is weggehaald`,()=>change('config',c=>{LISTS[l](c).splice(i,0,copy(o))}));settings()}
+ else if(act==='link'){const q=readLink($('paste').value);if(q)askLink(q);else $('state').textContent='Dit is geen goede koppellink. Kopieer de hele link.'}
+ else if(act==='share'){const t=myLink();navigator.clipboard.writeText(t).then(()=>{b.textContent='Gekopieerd'}).catch(()=>{$('state').textContent=t})}
+ else if(act==='unlink'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker weten? Tik nog een keer';return}unlink();settings()}
  else if(act==='pin')askPin('new');
  else if(act==='names')begin1(true);
  else if(act==='wipe'){
@@ -595,7 +714,7 @@ $('set').addEventListener('click',e=>{
 const RESET=()=>load('reset'),FIRST='0000',code=()=>S.config.pin||FIRST;
 let kidPin='',mode='',typed='',firstPin='',fails=0,until=0;
 const dots=()=>$('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<typed.length?'on':''}"></i>`).join('');
-const loaded=()=>{if((waiting||(db&&!slots.config.ready))&&Date.now()-born<10000){say('Het bord wordt nog geladen. Probeer het zo nog eens.');return false}return true};
+const loaded=()=>true;
 function askPin(m,k){mode=m;kidPin=k;typed='';firstPin='';dots();
  $('pt').textContent=m==='check'?'Voor ouders':m==='pause'?`Pauze voor ${KIDS[k]}`:'Pincode kiezen';
  $('pm').textContent=m!=='new'?m==='pause'?'Vraag een ouder om de pincode.':'Typ de pincode.':'Kies 4 cijfers die de kinderen niet weten.';
@@ -643,7 +762,7 @@ function tab(h){const v=h==='#huisregels'?'regels':h==='#centjes'?'geld':'bord';
  $('regels').hidden=v!=='regels';$('geld').hidden=v!=='geld';document.querySelector('main').hidden=v!=='bord';
  for(const i of['bord','geld','regels'])i===v?$('tab-'+i).setAttribute('aria-current','page'):$('tab-'+i).removeAttribute('aria-current')}
 for(const i of['tab-bord','tab-geld','tab-regels'])$(i).addEventListener('click',()=>tab($(i).hash));
-addEventListener('hashchange',()=>tab(location.hash));tab(location.hash);
+addEventListener('hashchange',()=>{const l=readLink(location.hash);if(l){history.replaceState(null,'',location.pathname);askLink(l)}tab(location.hash)});tab(location.hash);
 
 /* ---------- eerste keer: namen en codes ---------- */
 const useNames=()=>{Object.assign(KIDS,load('namen')||{});for(const k in KIDS)$(k).setAttribute('aria-label',KIDS[k])};
@@ -655,7 +774,7 @@ $('sf').onsubmit=e=>{e.preventDefault();
  const bad=!a||!b?'Vul twee namen in.':only?'':!/^\d{4}$/.test(p)?'De pincode moet 4 cijfers hebben.':!/^\d{4}$/.test(q)?'De resetcode moet 4 cijfers hebben.':p===q?'Kies een andere resetcode dan de pincode.':'';
  $('wrong').textContent=bad;if(bad)return;
  keep('namen',{een:a,twee:b});if(!only){keep('reset',q);change('config',c=>{c.pin=p})}
- $('c1').value=$('c2').value='';useNames();draw('config');names();bed('een');bed('twee');if($('dlg').open)settings();$('start').close();
+ $('c1').value=$('c2').value='';useNames();draw('config');names();bed('een');bed('twee');if($('dlg').open)settings();$('start').close();if(offer)askLink(offer);
  if(!load('namen')){begin1(only);$('wrong').textContent='Dit apparaat bewaart niets. Open het bord in Chrome, niet in een privévenster.'}
  navigator.storage?.persist?.().catch(()=>{})};
 let ask=null;
@@ -665,7 +784,7 @@ $('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 useNames();if(!load('namen')||!load('reset'))begin1(false);
 names();draw('config');tick();setInterval(tick,1000);loop();
-window.claude?.use?.('db').then(d=>{waiting=false;if(d){db=d;ALL.forEach(listen)}}).catch(()=>{waiting=false});
+connect();const fromLink=readLink(location.hash);if(fromLink){history.replaceState(null,'',location.pathname);askLink(fromLink)}
 }
 </script>
 </body>
