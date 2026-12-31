@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klusjesbord</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a1f3d">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+.start label{display:block;margin-top:14px;font-weight:800}.start small{display:block;font-weight:600;font-size:14px}.start .pill{margin-top:20px;min-height:56px;font-size:20px}
+#wrong{color:#a3281a;font-weight:800;min-height:24px;margin-top:10px}
+:root{--ink:#2a1f3d;--een:#ff8f66;--twee:#ffd147;--mint:#a9ecd6;--paper:#fffdf8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;color-scheme:light;background:var(--mint);color:var(--ink);font:600 16px/1.4 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2","Trebuchet MS",sans-serif;font-weight:800;line-height:1.05;margin:0}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid #5b2bd9;outline-offset:3px}
+svg{display:block}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 20px;border:0;border-radius:24px;background:var(--ink);color:#fff;font-weight:800;text-decoration:none}
+.pill.light{background:var(--paper);color:var(--ink)}
+
+header{position:relative;background:linear-gradient(#58bff0,#bfe9fb);overflow:hidden}
+header.dusk{background:linear-gradient(#6a4fa8,#ffab86)}
+header.night{background:linear-gradient(#17123a,#3d3580)}
+header.dusk,header.night{color:#fff}
+.hills{position:absolute;inset:auto 0 0;width:100%;height:45%}
+.night .hills{filter:brightness(.55)}.dusk .hills{filter:brightness(.8)}
+.stars{position:absolute;inset:0;width:100%;height:60%;opacity:0}.night .stars{opacity:1}
+#orb{--z:84px;position:absolute;z-index:2;width:var(--z);height:var(--z);padding:0;border:0;background:none;left:calc(12px + (100% - var(--z) - 80px)*var(--f,.5));top:var(--y,8px)}
+#orb svg{width:100%;height:100%;overflow:visible}
+#full{position:absolute;z-index:3;top:10px;right:10px;width:48px;height:48px;padding:12px;border:0;border-radius:16px;background:var(--paper);color:var(--ink)}
+#hi{position:absolute;top:50%;left:calc(100% + 10px);transform:translateY(-50%);padding:8px 16px;border-radius:20px;background:var(--paper);color:var(--ink);font:800 18px/1.1 "Baloo 2",sans-serif;white-space:nowrap}
+#hi.l{left:auto;right:calc(100% + 10px)}
+.top{position:relative;max-width:1240px;margin:auto;padding:104px max(16px,3vw) 0;display:grid;grid-template-columns:1.1fr 1fr 1.1fr;gap:16px;align-items:center}
+.top h1{font-size:clamp(20px,2.6vw,28px)}
+#dig{font-size:clamp(56px,9vw,104px);font-variant-numeric:tabular-nums}
+#date{width:fit-content;margin:0 auto 24px;padding:8px 20px;border-radius:24px;background:var(--paper);color:var(--ink);font:800 clamp(18px,2.2vw,24px)/1.15 "Baloo 2",sans-serif;text-align:center}
+
+#clock{width:min(100%,270px);margin:0 auto 14px}
+#house{width:100%;max-width:340px;margin-left:auto;align-self:end}
+
+main{display:grid;grid-template-columns:1fr 1fr}
+.kid{padding:28px max(16px,3vw) 40px;background:var(--c)}
+#een{--c:var(--een)}#twee{--c:var(--twee)}
+.kid>*{max-width:580px}
+#een>*{margin-left:auto}#twee>*{margin-right:auto}
+.who{display:flex;align-items:center;gap:14px}
+.who>svg{width:84px;flex:none}
+.who h2{font-size:clamp(38px,5vw,52px)}
+.row{display:flex;gap:2px;margin-top:2px}.row svg{width:clamp(22px,3vw,30px)}
+h3{font-size:24px;margin:26px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border:0;border-radius:22px;background:var(--paper);box-shadow:0 5px 0 #2a1f3d40;font-weight:800;line-height:1.15;text-align:center;overflow-wrap:break-word;hyphens:auto}
+.tile>svg{width:min(72px,70%)}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 #2a1f3d40}
+.tile[aria-pressed=true]{background:#1f8a5b;color:#fff}
+.tile .ok{position:absolute;top:-8px;right:-6px;width:40px;display:none}
+.tile[aria-pressed=true] .ok{display:block}
+.rew{grid-template-columns:repeat(4,1fr)}
+.rew .tile{font-size:14px;padding-inline:4px}
+.tile:disabled{cursor:default;opacity:.55;box-shadow:none;transform:none}
+.hint{font-weight:800}
+.got{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.got button{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 8px;border:0;border-radius:22px;background:var(--ink);color:#fff;font-weight:800}
+.got svg{width:32px;background:var(--paper);border-radius:50%;padding:3px}
+.bed{display:grid;grid-template-columns:140px 1fr;gap:18px;align-items:center;margin-top:28px;padding:18px;border-radius:26px;background:#2c2560;color:#fff}
+.bed h3{margin:0 0 4px;font-size:20px}
+.bed .big{font-size:36px}
+.bed p{margin-top:4px}
+.week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0;padding:0;list-style:none;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.week li{padding:6px 0;border-radius:12px}
+.week b{display:block}
+.week .now{background:#ffd147;color:var(--ink)}
+
+#tanden{width:min(900px,calc(100vw - 20px));background:var(--mint)}
+#alarm{width:min(440px,calc(100vw - 20px));padding:28px;text-align:center;background:var(--twee)}
+#alarm h2{font-size:34px;margin:14px 0 8px}#alarm .pill{margin-top:20px;min-height:60px;font-size:20px}#af svg{width:150px;margin:auto}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none;font-size:15px;font-weight:800}.sum li{padding:4px 12px;border-radius:14px;background:#ece6f5}.sum .p{background:#1f8a5b;color:#fff}.sum .q{background:#c62f2f;color:#fff}
+.min{padding:2px 10px;border-radius:12px;background:#1f8a5b;color:#fff;font-size:14px}
+.screen .pill{margin-top:8px;min-height:52px;font-size:18px}.screen .big{font-variant-numeric:tabular-nums}
+.brush{padding:28px;display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center}
+.brush h2{font-size:clamp(32px,4.5vw,48px)}
+#left{font-size:clamp(76px,12vw,120px);font-variant-numeric:tabular-nums}
+#zone{font-size:20px;font-weight:800;min-height:56px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+#go{font-size:22px;min-height:60px;padding-inline:32px;border-radius:30px}
+footer{background:var(--ink);color:#fff;padding:20px max(16px,3vw)}
+footer div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+
+dialog{width:min(760px,calc(100vw - 20px));max-height:90vh;padding:0;border:0;border-radius:24px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#17123acc}
+.set{padding:20px}
+.set h2{font-size:32px}.set h3{font-size:22px}
+.bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:var(--paper);z-index:1}
+.set .ln{display:grid;grid-template-columns:40px 1fr 150px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.x{width:44px;height:44px;padding:9px;border:0;border-radius:12px;background:#ffe0d6}
+.nav{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 14px}
+.nav button,.chip{min-height:44px;padding:4px 14px;border:2px solid var(--ink);border-radius:22px;background:#fff;font-weight:800}
+.nav [aria-pressed=true]{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.card{padding:16px;border-radius:20px;margin-bottom:14px}.card h3{margin:0 0 8px}
+.card .big{font-size:32px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label{display:block;font-weight:800}
+#undo{position:sticky;top:76px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 20px 14px;padding:6px 6px 6px 16px;border-radius:26px;background:var(--ink);color:#fff}
+#undo button{flex:none}
+#pin{width:min(340px,calc(100vw - 20px));padding:22px;text-align:center}
+#pin h2{font-size:28px}#pin p{min-height:46px;margin-top:6px}
+.dots{display:flex;justify-content:center;gap:14px;margin:8px 0 16px}.dots i{width:20px;height:20px;border:3px solid var(--ink);border-radius:50%}.dots .on{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.keys button{min-height:60px;border:0;border-radius:18px;background:var(--twee);font:800 26px "Baloo 2",sans-serif}.keys .alt{background:#ece6f5;font:800 16px Nunito,sans-serif}
+.tabs{display:flex;gap:8px;padding:10px max(16px,3vw) 0;background:var(--ink);justify-content:center}
+.tabs a{flex:0 1 300px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:6px 10px;border-radius:20px 20px 0 0;color:#fff;font:800 20px/1.1 "Baloo 2",sans-serif;text-decoration:none}
+.tabs svg{width:32px;background:var(--paper);border-radius:50%;padding:3px}
+.tabs [aria-current]{background:var(--paper);color:var(--ink)}
+.screen{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;margin-top:28px;padding:16px 18px;border-radius:26px;background:var(--paper)}
+.screen h3{margin:0;font-size:20px}.screen .big{font-size:36px}
+.screen.no{background:#c62f2f;color:#fff}
+.meter{height:14px;margin:6px 0;border-radius:7px;background:#2a1f3d26;overflow:hidden}.meter i{display:block;height:100%;border-radius:7px;background:#1f8a5b}
+.kid .teeth{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:14px;min-height:68px;border:0;border-radius:26px;background:var(--mint);box-shadow:0 5px 0 #2a1f3d40;font:800 22px "Baloo 2",sans-serif}
+.teeth svg{width:46px}
+[hidden]{display:none!important}
+#geld{background:var(--mint)}
+.pots{display:grid;grid-template-columns:1fr 1fr}
+.pot{display:grid;grid-template-columns:minmax(90px,150px) auto;gap:20px;align-items:center;justify-content:center;padding:26px 16px}
+.pot h2{font-size:30px}.pot .big{font-size:clamp(38px,6vw,64px);white-space:nowrap}
+.jobs{max-width:1000px;margin:auto;padding:32px max(16px,3vw) 56px}
+.jobs>h2{font-size:clamp(32px,4.500vw,46px)}.jobs>p{margin-top:6px}
+#jobs{display:grid;gap:12px;padding:0;margin:20px 0 0;list-style:none}
+#jobs li{display:grid;grid-template-columns:64px 1fr auto auto;gap:16px;align-items:center;padding:12px 16px;border-radius:24px;background:var(--paper)}
+#jobs li>span{font:800 clamp(19px,2.300vw,24px)/1.1 "Baloo 2",sans-serif;overflow-wrap:break-word}
+.coin{padding:8px 16px;border:3px solid #b8860b;border-radius:30px;background:var(--twee);font:800 20px/1.1 "Baloo 2",sans-serif;white-space:nowrap}
+.did{display:flex;gap:8px}
+.did button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:124px;min-height:56px;padding:4px 12px;border:0;border-radius:20px;font-weight:800}
+.did svg{width:36px;flex:none}.did button:disabled{opacity:.4;cursor:default}
+.did [aria-pressed=true]{background:#1f8a5b!important;color:#fff}.did [aria-pressed=true]:disabled{opacity:1}
+.log{margin:10px 0 0;padding:0;list-style:none;font-size:15px}.log li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:2px solid #2a1f3d22}
+.set .ln.job{grid-template-columns:40px 1fr 140px 104px 44px}
+#regels{background:var(--paper);padding:36px max(16px,3vw) 56px}
+#regels>*{max-width:1000px;margin-inline:auto}
+#regels h2{font-size:clamp(36px,5vw,52px)}
+#rules{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0;margin-top:22px;list-style:none}
+#rules li{display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:26px;background:var(--mint);font:800 clamp(20px,2.4vw,25px)/1.15 "Baloo 2",sans-serif;overflow-wrap:break-word}
+#rules li:nth-child(4n+2),#rules li:nth-child(4n+3){background:var(--twee)}
+#rules svg{width:76px;flex:none;padding:8px;border-radius:50%;background:var(--paper)}
+input,select{width:100%;min-height:44px;padding:6px 10px;border:2px solid #2a1f3d66;border-radius:12px;background:#fff;font-size:16px}
+.times{display:grid;grid-template-columns:36px repeat(3,1fr);gap:6px;align-items:center}
+.times input{padding:4px}
+@media(max-width:1000px){.rew{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.screen{grid-template-columns:52px 1fr;gap:12px;padding-inline:14px}.screen .big{font-size:29px}.tiles{grid-template-columns:repeat(2,1fr)}.bed{grid-template-columns:1fr;justify-items:center;text-align:center}.bed>svg{max-width:140px}.week{justify-self:stretch}}
+@media(max-width:640px){
+ main,.brush{grid-template-columns:1fr}.top{grid-template-columns:1.2fr 1fr;padding-top:82px;row-gap:0}#house{display:none}#orb{--z:64px}#hi{font-size:15px;padding:7px 11px;left:calc(100% + 4px)}#hi.l{right:calc(100% + 4px)}#mid{display:contents}#date{grid-column:1/-1;font-size:min(21px,4.7vw);padding-inline:16px;white-space:nowrap}
+ #een>*,#twee>*{margin-inline:auto}.tiles{grid-template-columns:repeat(3,1fr);gap:10px}.rew{grid-template-columns:repeat(2,1fr)}.tile{font-size:14px}
+ .bed{grid-template-columns:110px 1fr;text-align:left}.week{font-size:13px}
+ .set .ln,.set .ln.job{grid-template-columns:32px 1fr 44px;margin-bottom:16px}.ln .cents{grid-row:3!important}.job .x{grid-column:3;grid-row:1}
+ .tabs{gap:4px;padding-inline:8px}.tabs a{flex:1;flex-direction:column;gap:2px;font-size:16px;padding:6px 2px}
+ .pot{grid-template-columns:1fr;justify-items:center;text-align:center;gap:8px;padding:18px 8px}.pot>svg{width:92px}
+ #jobs li{grid-template-columns:52px 1fr auto;gap:10px 12px}.did{grid-column:1/-1}.did button{flex:1}.ln select{grid-column:2;grid-row:2}.two,#rules{grid-template-columns:1fr}#rules li:nth-child(n){background:var(--mint)}#rules li:nth-child(2n){background:var(--twee)}
+}
+@media(prefers-reduced-motion:no-preference){#orb{transition:left 1s,top 1s}#orb .rays{transform-origin:50px 50px;animation:turn 40s linear infinite}#orb.hey .rays{animation-duration:3s}#orb.hey svg{animation:hop .6s 3}@keyframes turn{to{transform:rotate(360deg)}}@keyframes hop{50%{transform:translateY(-6px) rotate(8deg)}}.pop{animation:pop .4s}@keyframes pop{40%{transform:scale(1.12) rotate(-3deg)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header id="sky">
+ <svg class="stars" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="#fff"><circle cx="80" cy="50" r="3"/><circle cx="260" cy="24" r="2"/><circle cx="400" cy="90" r="3"/><circle cx="520" cy="30" r="2"/><circle cx="760" cy="60" r="3"/><circle cx="880" cy="24" r="2"/><circle cx="1010" cy="80" r="2"/><circle cx="1130" cy="36" r="3"/></svg>
+ <svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path fill="#8fd694" d="M0 90Q250 0 560 80T1200 40V160H0z"/><path fill="#5dbb71" d="M0 130Q300 60 640 115T1200 100V160H0z"/></svg>
+ <button id="full" aria-label="Volledig scherm" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path id="fullpic"/></svg></button>
+ <button id="orb"><span id="orbpic"></span><span id="hi" role="status" hidden></span></button>
+ <div class="top">
+  <div>
+   <h1>Klusjesbord</h1>
+   <div class="big" id="dig">--:--</div>
+  </div>
+  <div id="mid"><svg id="clock" viewBox="0 0 200 200" role="img" aria-label="Klok"></svg><p id="date"></p></div>
+  <svg id="house" viewBox="0 0 340 270" aria-hidden="true"></svg>
+ </div>
+</header>
+<nav class="tabs" aria-label="Tabbladen"><a href="#bord" id="tab-bord"></a><a href="#huisregels" id="tab-regels"></a><a href="#centjes" id="tab-geld"></a></nav>
+<main><section class="kid" id="een" aria-label="Kind 1"></section><section class="kid" id="twee" aria-label="Kind 2"></section></main>
+<section id="geld" hidden><div class="pots" id="pots"></div><div class="jobs"><h2>Centjes verdienen</h2><p>Klaar met een grote klus? Tik op je naam. Elke klus telt één keer per dag.</p><ul id="jobs"></ul></div></section>
+<section id="regels" hidden><h2>Onze huisregels</h2><ol id="rules"></ol></section>
+<dialog id="tanden" aria-labelledby="brusher"><div class="brush">
+ <svg id="mouth" viewBox="0 0 520 330" role="img" aria-label="Mond met tanden die schoon worden"></svg>
+ <div>
+  <h2 id="brusher">Tanden poetsen</h2>
+  <div class="big" id="left" role="timer">2:00</div>
+  <p id="zone" aria-live="polite"></p>
+  <div class="btns"><button class="pill" id="go">Start</button><button class="pill light" id="again">Opnieuw</button><button class="pill light" id="join"></button><button class="pill light" id="shut">Sluiten</button></div>
+ </div>
+</div></dialog>
+<dialog id="alarm" aria-labelledby="at"><div id="af"></div><h2 id="at"></h2><p>Zet het scherm nu uit.</p><button class="pill" id="aok">Oké, geluid uit</button></dialog>
+<footer><div><p id="save">De klusjes beginnen elke dag opnieuw. De centjes blijven staan.</p><span id="versie">Versie 11</span><button class="pill light" id="install" hidden>Zet op startscherm</button><button class="pill light" id="open">Voor ouders</button></div></footer>
+<dialog id="dlg" aria-labelledby="dt"><div class="bar"><h2 id="dt">Aanpassen</h2><button class="pill" id="close">Klaar</button></div><div class="nav" id="nav"></div><div id="undo" role="status" hidden><span id="undot"></span><button class="pill light" id="undob">Terugzetten</button></div><div class="set" id="set" style="padding-top:0"></div></dialog>
+<dialog id="pin" aria-labelledby="pt"><h2 id="pt">Pincode</h2><p id="pm" aria-live="polite"></p><div class="dots" id="dots"></div><div class="keys" id="keys"></div></dialog>
+<dialog id="start" aria-labelledby="st"><form class="start set" id="sf" autocomplete="off"><h2 id="st">Welkom!</h2><p>Dit vul je één keer in. Het blijft op dit apparaat.</p>
+<label for="n1">Naam van kind 1 (olifant)</label><input id="n1" maxlength="14" required>
+<label for="n2">Naam van kind 2 (vleermuis)</label><input id="n2" maxlength="14" required>
+<div id="codes"><label for="c1">Pincode voor ouders<small>4 cijfers</small></label><input id="c1" inputmode="numeric" maxlength="4">
+<label for="c2">Resetcode<small>4 andere cijfers, alleen voor jou. Hiermee kom je erin als de pincode vergeten is.</small></label><input id="c2" inputmode="numeric" maxlength="4"></div>
+<p id="wrong" role="alert"></p><button class="pill">Klaar</button></form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KIDS={een:'Kind 1',twee:'Kind 2'}; /* de echte namen staan alleen op het apparaat zelf */
+const DAYS=['zo','ma','di','wo','do','vr','za'];
+
+/* ---------- iconen: [naam, tekening] ---------- */
+const ICONS={
+ speelgoed:['Speelgoed','<rect x="5" y="25" width="19" height="18" rx="3" fill="#ff6b5e"/><rect x="24" y="25" width="19" height="18" rx="3" fill="#4aa8ff"/><path d="M24 5 35 25H13z" fill="#ffd147"/><circle cx="14.500" cy="34" r="4" fill="#fff"/><path d="M29 34h9" />'],
+ bed:['Bed','<path d="M5 12v30M43 28v14M5 37h38"/><path d="M5 26h30a8 8 0 0 1 8 8v3H5z" fill="#4aa8ff"/><rect x="8" y="18" width="13" height="9" rx="4" fill="#fff"/>'],
+ tafel:['Bord en bestek','<circle cx="24" cy="24" r="13" fill="#fff"/><circle cx="24" cy="24" r="7" fill="#ffd147"/><path d="M5 8v8q0 3 2.500 3T10 16V8M7.500 19v21M42 40V8q-5 4-4 17h4"/>'],
+ was:['Wasmand','<path d="M12 20q-2-12 8-11l4 3 5-4q9 1 7 12z" fill="#ff6b5e"/><path d="M5 20h38l-4 22H9z" fill="#ffd147"/><path d="M16 26l1 10M24 26v10M32 26l-1 10"/>'],
+ rugzak:['Rugzak','<path d="M17 11V8q0-4 7-4t7 4v3"/><path d="M9 22q0-12 15-12t15 12v18q0 3-3 3H12q-3 0-3-3z" fill="#8a6bff"/><rect x="14" y="27" width="20" height="12" rx="3" fill="#ffd147"/><path d="M17 19h14M24 31v3"/>'],
+ plant:['Plant','<path d="M24 30V14"/><path d="M24 20Q10 20 9 7q14 0 15 13z" fill="#4dc476"/><path d="M24 24q1-13 15-13 0 13-15 13z" fill="#8fe09a"/><path d="M12 29h24l-3 14H15z" fill="#ff8f66"/>'],
+ dier:['Huisdier','<circle cx="11" cy="21" r="5" fill="#b9805a"/><circle cx="19" cy="11" r="5" fill="#b9805a"/><circle cx="30" cy="11" r="5" fill="#b9805a"/><circle cx="38" cy="21" r="5" fill="#b9805a"/><path d="M24.500 20c7 0 13 9 11 15s-7 4-11 4-9 2-11-4 4-15 11-15z" fill="#b9805a"/>'],
+ vuilnis:['Prullenbak','<path d="M10 15h28l-3 28H13z" fill="#9fb4c8"/><path d="M6 15h36M18 15V8h12v7M19 22l1 14M29 22l-1 14"/>'],
+ schoenen:['Schoenen','<path d="M5 15h12q3 9 12 11 14 2 14 9v4H5z" fill="#ff6b5e"/><path d="M5 34h38" /><path d="M20 21l-5 3M25 25l-4 4"/>'],
+ afwas:['Afwas','<circle cx="20" cy="22" r="14" fill="#fff"/><circle cx="20" cy="22" r="7" fill="#bfe9fb"/><rect x="24" y="27" width="19" height="13" rx="4" fill="#ffd147"/><path d="M24 33h19"/><circle cx="39" cy="12" r="4" fill="#bfe9fb"/>'],
+ bezem:['Bezem','<path d="M36 4 23 25"/><path d="M14 23l16 9-7 12Q11 42 5 34z" fill="#ffd147"/><path d="M15 33l-4 5M21 36l-3 6"/>'],
+ lezen:['Boek','<path d="M24 12Q16 6 5 9v29q11-3 19 3 8-6 19-3V9q-11-3-19 3z" fill="#fff"/><path d="M24 12v29M10 17q5-1 9 2M10 25q5-1 9 2M38 17q-5-1-9 2M38 25q-5-1-9 2"/>'],
+ scherm:['Schermtijd','<rect x="4" y="9" width="40" height="29" rx="5" fill="#2a1f3d"/><rect x="8" y="13" width="32" height="21" rx="2" fill="#4aa8ff"/><path d="M20 17v13l11-6.500z" fill="#fff"/>'],
+ spel:['Spelletje','<rect x="8" y="8" width="32" height="32" rx="7" fill="#ff6b5e"/><g fill="#fff" stroke="none"><circle cx="16" cy="16" r="3.500"/><circle cx="32" cy="16" r="3.500"/><circle cx="24" cy="24" r="3.500"/><circle cx="16" cy="32" r="3.500"/><circle cx="32" cy="32" r="3.500"/></g>'],
+ ijs:['IJsje','<path d="M14 24h20L24 45z" fill="#e8a75c"/><path d="M11 24a13 13 0 1 1 26 0z" fill="#ff9fc4"/><circle cx="24" cy="7" r="4" fill="#ff4b4b"/>'],
+ eten:['Pizza','<path d="M5 13q19-12 38 0L24 45z" fill="#ffd147"/><path d="M5 13q19-12 38 0l-2 4Q24 7 7 17z" fill="#e8a75c"/><circle cx="19" cy="21" r="3.500" fill="#ff4b4b"/><circle cx="29" cy="23" r="3.500" fill="#ff4b4b"/><circle cx="24" cy="33" r="3" fill="#ff4b4b"/>'],
+ film:['Popcorn','<path d="M9 20q-3-9 6-9 3-7 9-4 8-3 10 4 8 1 5 9z" fill="#fff3c4"/><path d="M8 20h32l-4 24H12z" fill="#fff"/><path d="M16 20h6l1 24h-5zM30 20h5l-2 24h-4z" fill="#ff4b4b"/>'],
+ fiets:['Buiten spelen','<circle cx="24" cy="24" r="18" fill="#fff"/><path d="M24 16l8 6-3 9H19l-3-9z" fill="#2a1f3d"/><path d="M24 16V6M32 22l9-4M29 31l6 8M19 31l-6 8M16 22l-9-4"/>'],
+ tand:['Tand','<path d="M24 11Q8 1 7 17q0 7 4 13 1 13 5 13t5-11q3-4 6 0 1 11 5 11t5-13q4-6 4-13Q40 1 24 11z" fill="#fff"/>'],
+ hart:['Hart','<path d="M24 42Q4 29 5 17 7 6 16 7q6 1 8 7 2-6 8-7 9-1 11 10 1 12-19 25z" fill="#ff6b5e"/>'],
+ oor:['Luisteren','<path d="M13 19Q13 5 25 5t12 13q0 7-6 12-3 3-4 8-2 6-8 5-5-1-5-7" fill="#f3c9a5"/><path d="M19 20q0-9 6-9t6 7q0 4-5 7-4 2-1 6"/>'],
+ stop:['Niet doen','<path d="M16 4h16l12 12v16L32 44H16L4 32V16z" fill="#e0402a"/><path d="M12 24h24" stroke="#fff" stroke-width="7"/>'],
+ water:['Handen wassen','<path d="M24 4q15 17 15 26a15 14 0 0 1-30 0Q9 21 24 4z" fill="#4aa8ff"/><path d="M17 31q1 6 7 7" stroke="#fff"/>'],
+ vraag:['Vragen','<path d="M5 8h38v26H25l-10 9v-9H5z" fill="#ffd147"/><path d="M19 17q0-4 5-4t5 4q0 3-5 5v2M24 29v.1"/>'],
+ stil:['Rustig','<circle cx="24" cy="24" r="19" fill="#ffd147"/><path d="M16 18v2M32 18v2M18 32h12M24 27v14"/>'],
+ huis:['Huis','<path d="M9 22v21h30V22" fill="#ff8f66"/><path d="M4 24 24 6l20 18z" fill="#8a6bff"/><path d="M20 43V31h8v12" fill="#ffd147"/>'],
+ stofzuiger:['Stofzuiger','<path d="M20 30Q8 26 12 12q2-7 8-6l17 28"/><path d="M33 34h11v7H31z" fill="#ffd147"/><path d="M5 34q0-10 11-10t11 10v6H5z" fill="#ff6b5e"/><circle cx="10" cy="41" r="4" fill="#fff"/><circle cx="22" cy="41" r="4" fill="#fff"/>'],
+ auto:['Auto','<path d="M4 34V25l6-2 5-10h17l7 10 5 3v8z" fill="#4aa8ff"/><path d="M15 23l3-6h5v6zM27 17h4l4 6h-8z" fill="#fff"/><circle cx="14" cy="35" r="5" fill="#9fb4c8"/><circle cx="34" cy="35" r="5" fill="#9fb4c8"/>'],
+ shirt:['Was opvouwen','<path d="M17 7q7 7 14 0l13 8-5 9-5-3v21H14V21l-5 3-5-9z" fill="#8a6bff"/><path d="M20 28h8"/>'],
+ spuit:['Schoonmaken','<path d="M17 20h14q5 6 5 12v11H12V32q0-6 5-12z" fill="#4dc476"/><path d="M19 20v-6h10v6M29 14h4l4 5M19 14V6h17v5H29" fill="#ff8f66"/><path d="M42 5v.1M43 10v.1M18 32h12"/>'],
+ munt:['Munt','<circle cx="24" cy="24" r="19" fill="#ffd147"/><circle cx="24" cy="24" r="13"/><path d="M29 18q-8-4-10 6 2 10 10 6M16 22h8M16 26h8"/>'],
+ ster:['Ster','<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffd147"/>']
+};
+const ic=(k,x='')=>`<svg ${x} viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#2a1f3d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${(ICONS[k]||ICONS.ster)[1]}</svg>`;
+const star=on=>`<svg viewBox="0 0 48 48" aria-hidden="true" fill="${on?'#fff':'#2a1f3d30'}" stroke="${on?'#2a1f3d':'none'}" stroke-width="3" stroke-linejoin="round"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/></svg>`;
+const OK='<svg class="ok" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#1f8a5b" stroke-width="4"/><path d="M11 21l6 6 12-13" fill="none" stroke="#1f8a5b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FACE={
+ een:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 22Q4 8 3 40q0 30 30 28zM66 22Q96 8 97 40q0 30-30 28z" fill="#6d7f99"/><path d="M31 30Q12 20 11 41q1 19 21 19zM69 30Q88 20 89 41q-1 19-21 19z" fill="#f5b5bd"/><path d="M50 12q25 0 25 28 0 22-13 28l-1 14q0 14 12 9 5-1 5 3-3 6-12 5-16-1-17-17l-1-9Q25 70 25 40q0-28 25-28z" fill="#8fa3bf"/><path d="M34 63q-4 10 2 16 5-6 6-13zM66 63q4 9-1 14-3-5-3-11z" fill="#fffdf8"/><path d="M42 67q7 3 15 0M46 75q6 2 13 0" fill="none" stroke="#6d7f99" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="42" r="5" fill="#2a1f3d"/><circle cx="62" cy="42" r="5" fill="#2a1f3d"/><circle cx="39.500" cy="40.500" r="1.600" fill="#fff"/><circle cx="63.500" cy="40.500" r="1.600" fill="#fff"/></svg>',
+ twee:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 46Q20 20 3 24q5 9 2 18-4 10-4 24 9-8 15 2 7-6 12 4 5-5 10 2zM66 46q14-26 31-22-5 9-2 18 4 10 4 24-9-8-15 2-7-6-12 4-5-5-10 2z" fill="#4b2f8a"/><path d="M29 38 27 8l19 15h8L73 8l-2 30z" fill="#6a48b5" stroke="#6a48b5" stroke-width="3" stroke-linejoin="round"/><path d="M33 27l-1-10 9 8zM67 27l1-10-9 8z" fill="#f5a8c8"/><ellipse cx="50" cy="66" rx="19" ry="25" fill="#6a48b5"/><ellipse cx="50" cy="73" rx="11" ry="14" fill="#a68be0"/><circle cx="50" cy="42" r="24" fill="#6a48b5"/><circle cx="41" cy="40" r="7.500" fill="#fff"/><circle cx="59" cy="40" r="7.500" fill="#fff"/><circle cx="42" cy="41" r="4" fill="#2a1f3d"/><circle cx="58" cy="41" r="4" fill="#2a1f3d"/><path d="M40 53q10 8 20 0z" fill="#2a1f3d"/><path d="M43 54.500l2.500 5 2.500-4zM52 55.500l2.500 4 2.500-5z" fill="#fff"/><path d="M43 90v5M57 90v5" stroke="#4b2f8a" stroke-width="4" stroke-linecap="round"/></svg>'
+};
+
+/* ---------- beginwaarden (aan te passen via "Voor ouders") ---------- */
+const chores=()=>[['Speelgoed opruimen','speelgoed'],['Bed opmaken','bed'],['Tafel dekken','tafel'],['Kleren in de wasmand','was'],['Rugzak klaarzetten','rugzak'],['Schoenen opruimen','schoenen']].map(([t,i])=>({t,i}));
+const DEF={
+ chores:{een:chores(),twee:chores()},
+ rewards:[['Extra schermtijd','scherm'],['Samen een spelletje','spel'],['Extra verhaaltje','lezen'],['Kiezen wat we eten','eten']].map(([t,i])=>({t,i})),
+ per:1,pin:'',
+ jobs:[['Stofzuigen','stofzuiger',50],['Helpen de auto wassen','auto',50],['Buiten vegen','bezem',40],['Vaatwasser uitruimen','afwas',30],['Was opvouwen','shirt',30],['Stof afnemen','spuit',20],['Prullenbakken legen','vuilnis',20],['Planten water geven','plant',10]].map(([t,i,c])=>({t,i,c})),
+ rules:[['We zijn lief voor elkaar','hart'],['We luisteren naar elkaar','oor'],['We slaan en schoppen niet','stop'],['We wassen onze handen voor het eten','water'],['We vragen het eerst, dan pakken we het','vraag'],['We doen rustig in huis','stil']].map(([t,i])=>({t,i})),
+ screen:{een:{base:30,until:'',adj:{d:'',m:0}},twee:{base:30,until:'',adj:{d:'',m:0}}},
+ times:DAYS.map((_,d)=>d<5?{up:'18:30',een:'19:30',twee:'19:00'}:{up:'',een:'21:00',twee:'20:30'})
+};
+
+/* ---------- opslag: op dit apparaat, en gedeeld als dat kan ---------- */
+const copy=o=>JSON.parse(JSON.stringify(o));
+const load=k=>{try{return JSON.parse(localStorage.getItem('klus:'+k))}catch{return null}};
+const keep=(k,v)=>{try{localStorage.setItem('klus:'+k,JSON.stringify(v))}catch{}};
+const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+let today=dayKey(new Date()), db=null, waiting=!!window.claude?.use, stops=[];
+const S={}, slots={};
+/* oudere borden hadden geen ids: het volgnummer wordt dan het id, zodat afgevinkte klusjes blijven kloppen */
+const fix=(n,v)=>{v={...blank(n),...copy(v||{})};if(n==='config')[v.chores.een,v.chores.twee,v.rewards,v.rules,v.jobs].forEach(l=>l.forEach((c,i)=>c.id??=String(i))),v.rewards.forEach(w=>w.m??=w.i==='scherm'?5:0);return v};
+const path=n=>n==='config'?'board/config':n[0]==='m'?'money/'+n.slice(1):`days/${today}-${n}`;
+const ALL=['config','een','twee','meen','mtwee']; /* meen en mtwee zijn de spaarpotten, in centen */
+const blank=n=>n==='config'?copy(DEF):n[0]==='m'?{bal:0,sum:0,log:[]}:{done:{},picks:[],scr:{used:0,start:0}};
+const begin=n=>{const p=path(n);S[n]=fix(n,load(p));slots[n]={p,ready:false,ops:[],busy:false,again:false}};
+ALL.forEach(begin);
+
+const say=t=>$('save').textContent=t;
+async function push(n,s=slots[n]){
+ if(s.busy){s.again=true;return}
+ s.busy=true;
+ try{do{s.again=false;await db.doc(s.p).set(copy(slots[n]===s?S[n]:load(s.p)))}while(s.again);say('De klusjes beginnen elke dag opnieuw. De centjes blijven staan.')}
+ catch{say('Alleen op dit apparaat bewaard: delen lukt nu niet.')}
+ s.busy=false;
+}
+function change(n,fn){
+ fn(S[n]);keep(slots[n].p,S[n]);
+ if(slots[n].ready)push(n);else slots[n].ops.push(fn);
+ draw(n);
+}
+function listen(n){
+ const s=slots[n];
+ stops.push(db.doc(s.p).onSnapshot(snap=>{
+  if(slots[n]!==s||s.busy||snap.metadata?.fromCache)return;
+  const first=!s.ready;s.ready=true;
+  if(snap.exists){S[n]=fix(n,snap.data());if(first)s.ops.forEach(f=>f(S[n]))}
+  keep(s.p,S[n]);
+  if(first&&s.ops.length)push(n);
+  s.ops=[];draw(n);
+ },()=>say('Alleen op dit apparaat bewaard: delen lukt nu niet.')));
+}
+
+/* ---------- klok ---------- */
+const hand=(deg,len,w,c)=>`<path d="M100 100V${100-len}" transform="rotate(${deg} 100 100)" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+function face(h,m,o={}){
+ const nums=[...Array(12)].map((_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${100+72*Math.sin(a)}" y="${107-72*Math.cos(a)}" text-anchor="middle" font-size="21" font-weight="800" font-family="Baloo 2,sans-serif" fill="#2a1f3d">${i+1}</text>`}).join('');
+ let arc='';
+ if(o.left>0&&o.left<60){const a=(m-o.left)*Math.PI/30,b=m*Math.PI/30,q=t=>`${100+86*Math.sin(t)} ${100-86*Math.cos(t)}`;arc=`<path d="M100 100L${q(a)}A86 86 0 ${o.left>30?1:0} 1 ${q(b)}z" fill="#ff8f66"/>`}
+ return `<circle cx="100" cy="100" r="96" fill="${o.rim||'#ffd147'}"/><circle cx="100" cy="100" r="86" fill="#fffdf8"/>${arc}${nums}${hand((h%12)*30+m/2,42,10,'#2a1f3d')}${hand(m*6+(o.s||0)/10,64,7,'#2a1f3d')}${o.s==null?'':hand(o.s*6,68,3,'#e0402a')}<circle cx="100" cy="100" r="8" fill="#e0402a"/>`;
+}
+const mins=t=>{const[h,m]=t.split(':');return h*60+ +m};
+const spoken=t=>{let[h,m]=t.split(':').map(Number);const u=x=>x%12||12;return m===0?u(h)+' uur':m===15?'kwart over '+u(h):m===30?'half '+u(h+1):m===45?'kwart voor '+u(h+1):t};
+const dur=n=>{const h=Math.floor(n/60),m=n%60;return [h?h+' uur':'',m?m+(m===1?' minuut':' minuten'):''].filter(Boolean).join(' en ')};
+
+function bed(k,now=new Date()){
+ const el=$(k+'-bed');if(!el)return;
+ const T=S.config.times,d=now.getDay(),t=T[d],n=now.getHours()*60+now.getMinutes();
+ if(!t[k]){el.innerHTML='<p>Vandaag is er geen bedtijd ingesteld.</p>';return}
+ const b=mins(t[k]),left=b-n,[h,m]=t[k].split(':').map(Number);
+ let msg=left>0?`Nog ${dur(left)}`:'Welterusten, slaap lekker!',up='';
+ if(n<300)msg='Het is nog nacht. Slaap lekker!';
+ else if(t.up&&left>0){const l=mins(t.up)-n;up=l>0?`<p>Om ${spoken(t.up)} naar boven</p>`:'<p><b>Tijd om naar boven te gaan!</b></p>'}
+ el.innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Klok op ${t[k]}">${face(h,m,{left,rim:'#8f86e8'})}</svg><div><h3>Naar bed om</h3><div class="big">${spoken(t[k])}</div>${up}<p>${msg}</p></div><ul class="week">${[1,2,3,4,5,6,0].map(i=>`<li${i===d?' class="now"':''}><b>${DAYS[i]}</b>${esc(T[i][k]||'-')}</li>`).join('')}</ul>`;
+}
+function house(now){
+ const n=now.getHours()*60+now.getMinutes(),t=S.config.times[now.getDay()];
+ const win=(k,x)=>{const on=n>=360&&(!t[k]||n<mins(t[k]));return `<rect x="${x}" y="112" width="70" height="60" rx="6" fill="${on?'#ffe58a':'#3a3270'}" stroke="#fffdf8" stroke-width="7"/><path d="M${x+35} 112v60M${x} 142h70" stroke="#fffdf8" stroke-width="5"/><text x="${x+35}" y="195" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#fffdf8">${KIDS[k]}</text>`};
+ $('house').innerHTML=`<path d="M232 30h32v60h-32z" fill="#8f3527"/><path d="M50 95h240v175H50z" fill="#e0573d"/><path d="M230 95h60v175h-60z" fill="#c94730"/><path d="M170 12 322 104H18z" fill="#4b2f6b"/><path d="M170 12 322 104H262z" fill="#3b2357"/>${win('een',76)}${win('twee',194)}<path d="M146 270v-46a24 24 0 0 1 48 0v46z" fill="#ffd147"/><circle cx="184" cy="244" r="4" fill="#2a1f3d"/>`;
+}
+
+/* ---------- bord ---------- */
+let popped='';
+const doneN=(k,D=S[k])=>S.config.chores[k].filter(c=>D.done[c.id]).length;
+const per=k=>S.config.per>=6?Math.max(1,S.config.chores[k].length):S.config.per;
+const earned=(k,D)=>Math.floor(doneN(k,D)/per(k));
+/* schermtijd: datums als jjjj-mm-dd in lokale tijd */
+const dateOf=t=>{const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(t,n)=>{const d=dateOf(t);d.setDate(d.getDate()+n);return dayKey(d)};
+const nice=t=>dateOf(t).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
+const blocked=k=>{const u=S.config.screen[k].until;return !!u&&u>=today};
+const adj=k=>{const a=S.config.screen[k].adj;return a.d===today?a.m:0};
+const bonus=k=>S[k].picks.reduce((a,p)=>a+(+p.m||0),0); /* minuten verdiend met beloningen */
+const minutes=k=>Math.max(0,S.config.screen[k].base+bonus(k)+adj(k));
+const tomorrow=t=>t===plus(today,1)?'morgen':nice(t);
+/* timer: gebruikte seconden plus het tijdstip van starten, zodat hij doorloopt na herladen */
+const used=k=>{const t=S[k].scr;return t.used+(t.start?Math.max(0,(Date.now()-t.start)/1000):0)};
+const rest=k=>Math.max(0,minutes(k)*60-used(k));
+const mmss=x=>{x=Math.ceil(x);return Math.floor(x/60)+':'+pad(x%60)};
+const halt=k=>{const u=Math.min(used(k),minutes(k)*60);change(k,s=>{s.scr={used:u,start:0}})};
+function live(k){
+ const el=$(k+'-time');if(!el)return;
+ const x=rest(k),m=minutes(k),on=S[k].scr.start;
+ el.textContent=!m?'Geen':x<=0?'Tijd is op':used(k)?mmss(x):dur(m);
+ $(k+'-bar').style.width=(m?x/(m*60)*100:0)+'%';
+}
+const LOCK='<svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#fff" stroke-width="3"/><rect x="1" y="9" width="18" height="13" rx="3" fill="#fff"/></svg>';
+function screenCard(k){
+ const base=S.config.screen[k].base,m=minutes(k);
+ if(blocked(k))return `<div class="screen no">${ic('stop')}<div><h3>Schermtijd</h3><div class="big">Geblokkeerd</div><p>Je mag weer vanaf ${tomorrow(plus(S.config.screen[k].until,1))}</p></div></div>`;
+ const plusM=bonus(k),lost=base+plusM-m;
+ const go=rest(k)>0,on=S[k].scr.start;
+ return `<div class="screen">${ic('scherm')}<div><h3>Schermtijd vandaag</h3><div class="big" id="${k}-time"></div><div class="meter"><i id="${k}-bar"></i></div>${plusM||lost?`<ul class="sum"><li>${base} min per dag</li>${plusM?`<li class="p">+${plusM} min verdiend</li>`:''}${lost>0?`<li class="q">−${lost} min kwijt</li>`:lost<0?`<li class="p">+${-lost} min extra</li>`:''}</ul>`:''}${go?`<button class="pill" id="${k}-scr" data-scr="1">${on?LOCK+'Pauze':used(k)?'Verder':'Start de timer'}</button>`:''}</div></div>`;
+}
+function kid(k){
+ const act=document.activeElement?.id,C=S.config,D=S[k],list=C.chores[k],n=doneN(k),P=per(k),all=list.length>0&&n===list.length;
+ const free=earned(k)-D.picks.length,need=P-n%P;
+ const hint=!list.length?'Er zijn nu geen klusjes.':free>0?(free===1?'Je mag een beloning kiezen!':`Je mag ${free} beloningen kiezen!`):all?'Alles is klaar. Goed gedaan!':need===1?'Doe een klusje en kies een beloning.':`Nog ${need} klusjes tot een beloning.`;
+ $(k).innerHTML=`<div class="who">${FACE[k]}<div><h2>${KIDS[k]}</h2><div class="row" style="flex-wrap:wrap" role="img" aria-label="${n} van ${list.length} klusjes klaar">${list.map((_,i)=>star(i<n)).join('')}</div></div></div>
+ <h3>${all?'Alle klusjes klaar!':'Mijn klusjes'}</h3>
+ <div class="tiles">${list.map(c=>`<button class="tile${popped===k+c.id?' pop':''}" id="${k}-c${esc(c.id)}" data-c="${esc(c.id)}" aria-pressed="${!!D.done[c.id]}">${ic(c.i)}${OK}<span>${esc(c.t)}</span></button>`).join('')}</div>
+ <h3>Mijn beloning</h3><p class="hint">${hint}</p>
+ <div class="tiles rew" style="margin-top:10px">${C.rewards.map(r=>`<button class="tile" id="${k}-r${esc(r.id)}" data-r="${esc(r.id)}" ${free>0&&!(r.m>0&&blocked(k))?'':'disabled'}>${ic(r.i)}<span>${esc(r.t)}</span>${r.m>0?`<b class="min">+${+r.m} min</b>`:''}</button>`).join('')}</div>
+ ${D.picks.length?`<div class="got">${D.picks.map((p,i)=>`<button id="${k}-p${i}" data-p="${i}" aria-label="${esc(p.t)} terugleggen">${ic(p.i)}${esc(p.t)}${p.m>0?` +${+p.m} min`:''} <span aria-hidden="true">×</span></button>`).join('')}</div>`:''}
+ ${screenCard(k)}
+ <button class="teeth" id="${k}-teeth" data-teeth="1">${ic('tand')}Tanden poetsen</button>
+ <div class="bed" id="${k}-bed" style="margin-top:20px"></div>`;
+ popped='';bed(k);live(k);
+ if(act&&act.startsWith(k+'-'))$(act)?.focus({preventScroll:true});
+}
+function rules(){$('rules').innerHTML=S.config.rules.map(r=>`<li>${ic(r.i)}<span>${esc(r.t)}</span></li>`).join('')||'<li>Er staan nog geen regels op.</li>'}
+/* ---------- centjes ---------- */
+const euro=c=>'€\u00a0'+(c/100).toFixed(2).replace('.',',');
+const purse=k=>S['m'+k];
+const claim=(k,id)=>purse(k).log.find(e=>e.id===id&&e.d===today);
+const trim=s=>{s.log=s.log.slice(0,60)};
+function jar(c){
+ const n=Math.min(30,Math.ceil(c/10));
+ return `<svg viewBox="0 0 120 140" aria-hidden="true"><rect x="12" y="26" width="96" height="108" rx="20" fill="#fff" fill-opacity=".75"/>${[...Array(n)].map((_,i)=>`<ellipse cx="${28+i%5*16}" cy="${122-Math.floor(i/5)*14-(i%2)*4}" rx="11" ry="8" fill="#ffc21a" stroke="#a8740a" stroke-width="2.500"/>`).join('')}<rect x="12" y="26" width="96" height="108" rx="20" fill="none" stroke="#2a1f3d" stroke-width="5"/><rect x="22" y="8" width="76" height="20" rx="7" fill="#e0573d" stroke="#2a1f3d" stroke-width="5"/><path d="M48 18h24" stroke="#2a1f3d" stroke-width="5" stroke-linecap="round"/></svg>`;
+}
+function money(){
+ const act=document.activeElement?.id;
+ $('pots').innerHTML=Object.keys(KIDS).map(k=>{const m=purse(k),t=m.log.filter(e=>e.d===today&&e.id).reduce((a,e)=>a+e.c,0);return `<div class="pot" style="background:var(--${k})">${jar(m.bal)}<div><h2>${KIDS[k]}</h2><div class="big" id="bal-${k}">${euro(m.bal)}</div><p>Vandaag verdiend: ${euro(t)}</p><p>Alles bij elkaar: ${euro(m.sum)}</p></div></div>`}).join('');
+ $('jobs').innerHTML=S.config.jobs.map(j=>{const by=Object.keys(KIDS).filter(k=>claim(k,j.id));
+  return `<li>${ic(j.i)}<span>${esc(j.t)}</span><b class="coin">${+j.c} cent</b><div class="did">${Object.keys(KIDS).map(k=>{const e=claim(k,j.id);return `<button id="job-${k}-${esc(j.id)}" data-k="${k}" data-job="${esc(j.id)}" style="background:var(--${k})" aria-pressed="${!!e}" aria-label="${esc(j.t)} gedaan door ${KIDS[k]}" ${(e?e.p:by.length)?'disabled':''}>${e?OK.replace('class="ok" ',''):FACE[k]}${KIDS[k]}</button>`}).join('')}</div></li>`}).join('')||'<li><span style="grid-column:1/-1">Er zijn nu geen klussen.</span></li>';
+ if(act?.startsWith('job-'))$(act)?.focus({preventScroll:true});
+}
+$('jobs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,job}=b.dataset,had=claim(k,job),d=today;
+ if(had){if(!had.p)change('m'+k,s=>{const i=s.log.findIndex(x=>x.id===job&&x.d===d);if(i<0)return;const[x]=s.log.splice(i,1);s.bal=Math.max(0,s.bal-x.c);s.sum=Math.max(0,s.sum-x.c)});return}
+ const j=S.config.jobs.find(x=>x.id===job);if(!j||Object.keys(KIDS).some(q=>claim(q,job)))return;
+ const x={id:job,t:j.t,c:+j.c,d};
+ change('m'+k,s=>{if(s.log.some(y=>y.id===job&&y.d===d))return;s.log.unshift({...x});s.bal+=x.c;s.sum+=x.c;trim(s)});
+ if(snd)beep(988,1319)};
+function draw(n){if(n[0]==='m'){money();return}if(n==='config'){rules();money();kid('een');kid('twee');house(new Date())}else kid(n)}
+for(const k in KIDS)$(k).addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const{c,r,p}=b.dataset;
+ if(b.dataset.teeth){brushFor(k);return}
+ if(b.dataset.scr){if(S[k].scr.start){if(loaded())askPin('pause',k);return}if(rest(k)>0){const t=Date.now();change(k,s=>{s.scr={used:s.scr.used,start:t}})}was[k]=!!S[k].scr.start;awake();return}
+ if(c!=null){const on=!S[k].done[c];if(on)popped=k+c;
+  change(k,s=>{if(on)s.done[c]=true;else delete s.done[c];
+   const max=earned(k,s);if(!on&&s.picks.length>max)s.picks.length=max})}
+ else if(r!=null&&earned(k)>S[k].picks.length){const x=copy(S.config.rewards.find(w=>w.id===r));change(k,s=>{s.picks.push(x)})}
+ else if(p!=null)change(k,s=>{s.picks.splice(p,1)});
+});
+
+const was={},born=Date.now();let ring=0,rings=0,lock=null;
+/* houd het scherm aan zolang een timer loopt, als het apparaat dat toestaat */
+async function awake(){const on=Object.keys(KIDS).some(k=>S[k].scr.start);
+ try{if(on&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen');else if(!on&&lock){lock.release();lock=null}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+const alarmSound=()=>beep(784,988,1175,784,988,1175);
+function alarm(k){
+ $('af').innerHTML=FACE[k];
+ const both=$('alarm').open&&!$('at').textContent.includes(KIDS[k]);
+ $('at').textContent=`De schermtijd van ${both?Object.values(KIDS).join(' en '):KIDS[k]} is voorbij!`;
+ if(!$('alarm').open)$('alarm').showModal();
+ clearInterval(ring);rings=0;alarmSound();ring=setInterval(()=>{if(++rings>=30)clearInterval(ring);else alarmSound()},2000);
+}
+$('aok').onclick=()=>$('alarm').close();$('alarm').addEventListener('close',()=>clearInterval(ring));
+function watch(k){
+ /* wacht kort op de gedeelde stand, anders gaat een elders gepauzeerde timer ten onrechte af */
+ if((waiting||(db&&!slots[k].ready))&&Date.now()-born<10000)return;
+ const on=!!S[k].scr.start;
+ if(on&&blocked(k)){halt(k);was[k]=false;return}
+ if((on||was[k])&&rest(k)<=0&&!blocked(k)){if(on)halt(k);was[k]=false;awake();alarm(k);return}
+ was[k]=on;if(on)live(k);
+}
+/* zon van 6 tot 20 uur, maan van 20 tot 6 uur, van links naar rechts langs de lucht */
+const isDay=h=>h>=6&&h<20;
+let orbWas='';
+function orb(now,hey=$('orb').classList.contains('hey')){
+ const h=now.getHours()+now.getMinutes()/60,day=isDay(h),f=day?(h-6)/14:((h+4)%24)/10;
+ const o=$('orb');o.style.setProperty('--f',f.toFixed(4));o.style.setProperty('--y',Math.round(6+Math.pow(2*f-1,2)*14)+'px');$('hi').className=f>.5?'l':'';
+ const key=day+'|'+hey;if(key===orbWas)return;orbWas=key;
+ o.setAttribute('aria-label',day?'De zon':'De maan');
+ const line='fill="none" stroke="#7a4a00" stroke-width="4" stroke-linecap="round"';
+ $('orbpic').innerHTML=day?`<svg viewBox="0 0 100 100" aria-hidden="true"><g class="rays" fill="#ff9d2e">${[...Array(12)].map((_,i)=>`<path d="M44 20 50 1l6 19z" transform="rotate(${i*30} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="31" fill="#ffd147" stroke="#ff9d2e" stroke-width="3"/>${hey?`<path d="M34 46q4-7 9 0M57 46q4-7 9 0" ${line}/><path d="M36 54q14 22 28 0z" fill="#7a4a00"/>`:`<circle cx="39" cy="45" r="4" fill="#7a4a00"/><circle cx="61" cy="45" r="4" fill="#7a4a00"/><path d="M38 57q12 11 24 0" ${line}/>`}<circle cx="31" cy="55" r="5" fill="#ff9d7a"/><circle cx="69" cy="55" r="5" fill="#ff9d7a"/></svg>`
+ :`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff6c9" fill-opacity=".14"/><path d="M62 10A41 41 0 1 0 90 66 34 34 0 0 1 62 10z" fill="#fff0b3" stroke="#e8cf73" stroke-width="3" stroke-linejoin="round"/><circle cx="25" cy="38" r="5" fill="#e8cf73"/><circle cx="60" cy="80" r="4" fill="#e8cf73"/>${hey?`<circle cx="36" cy="49" r="4" fill="#5b4a1a"/><path d="M48 59q5 4 9 0" fill="none" stroke="#5b4a1a" stroke-width="4" stroke-linecap="round"/>`:'<path d="M31 49q5 4 9 0M48 58q5 4 9 0" fill="none" stroke="#5b4a1a" stroke-width="4" stroke-linecap="round"/>'}<path d="M34 66q6 7 13 5" fill="none" stroke="#5b4a1a" stroke-width="4" stroke-linecap="round"/><path d="M78 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/></svg>`;
+}
+let heyT=0;
+$('orb').onclick=()=>{const n=new Date(),h=n.getHours();clearTimeout(heyT);$('orb').classList.add('hey');orb(n);
+ $('hi').textContent=!isDay(h)?'Slaap lekker!':h<12?'Goedemorgen!':h<18?'Goedemiddag!':'Goedenavond!';$('hi').hidden=false;
+ heyT=setTimeout(()=>{$('orb').classList.remove('hey');$('hi').hidden=true;orb(new Date())},3000)};
+let lastMin='';
+function tick(){
+ const now=new Date(),h=now.getHours(),m=now.getMinutes();
+ $('clock').innerHTML=face(h,m,{s:now.getSeconds(),rim:h>=20||h<6?'#d9d5ff':'#ffd147'});
+ if(dayKey(now)!==today){today=dayKey(now);stops.forEach(f=>f?.());stops=[];ALL.forEach(begin);if(db)ALL.forEach(listen);draw('config')}
+ watch('een');watch('twee');
+ const mk=today+h+':'+m;if(mk===lastMin)return;lastMin=mk;
+ $('dig').textContent=pad(h)+':'+pad(m);
+ $('date').textContent=now.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});orb(now);
+ $('sky').className=h>=20||h<6?'night':h>=18||h<8?'dusk':'';
+ house(now);bed('een',now);bed('twee',now);
+}
+
+/* ---------- tandenpoetsen: 2 minuten, 4 kanten van 30 seconden ---------- */
+const FULL=120,ZONES=['Linksboven','Rechtsboven','Rechtsonder','Linksonder'];
+const saved=load('tanden')||{};
+let T={left:saved.left??FULL,end:saved.end||0},snd=null,zoneWas=-1;
+if(T.end&&T.end<Date.now())T={left:FULL,end:0};
+let who=T.end||T.left<FULL?(saved.who||[]):[];
+const keepT=()=>keep('tanden',{...T,who});
+const names=()=>{$('brusher').textContent=who.length?who.map(k=>KIDS[k]).join(' en ')+(who.length>1?' poetsen':' poetst'):'Tanden poetsen';const o=Object.keys(KIDS).find(k=>!who.includes(k));$('join').hidden=!o;if(o)$('join').textContent=KIDS[o]+' poetst mee'};
+function brushFor(k){
+ if(T.end){if(!who.includes(k))who.push(k)}
+ else{who=[k];T={left:FULL,end:0};zoneWas=-1}
+ keepT();names();loop();
+ if(!$('tanden').open)$('tanden').showModal();$('go').focus({preventScroll:true});
+}
+const wake=()=>{try{snd??=new(window.AudioContext||window.webkitAudioContext)();snd.resume()}catch{}};
+addEventListener('pointerup',wake);addEventListener('keydown',wake); /* geluid mag pas na een tik */
+const beep=(...fs)=>{if(snd)fs.forEach((f,i)=>{const o=snd.createOscillator(),g=snd.createGain(),t=snd.currentTime+i*.2;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(snd.destination);o.start(t);o.stop(t+.36)})};
+const TEETH=[...Array(16)].map((_,i)=>{const top=i<8,c=top?i:15-i,x=92+c*48,b=Math.abs(c-3.5)/3.5;return{x,y:top?62+b*b*34:222-b*b*34,b}});
+function mouth(sec){
+ const done=(FULL-sec)/7.5,cur=Math.min(15,Math.floor(done)),active=sec>0&&sec<FULL,p=TEETH[cur];
+ $('mouth').innerHTML=`<path d="M20 165Q80 10 200 22q35 4 60 18 25-14 60-18 120-12 180 143Q430 320 260 320T20 165z" fill="#e8475b"/><path d="M52 165Q110 52 260 62t208 103Q400 288 260 288T52 165z" fill="#6b1530"/><path d="M150 236q50-66 110-40 60-26 110 40-50 48-110 48t-110-48z" fill="#ff7f8f"/>`+
+ TEETH.map((t,i)=>{const ok=i<done-.5||sec<=0;return `<rect x="${t.x-21}" y="${t.y}" width="42" height="${56-t.b*12}" rx="13" fill="${ok?'#fff':'#f2d56b'}" stroke="#6b1530" stroke-width="3"/>${ok?'':`<circle cx="${t.x-6}" cy="${t.y+20}" r="4" fill="#a9812a"/><circle cx="${t.x+7}" cy="${t.y+31}" r="3" fill="#a9812a"/>`}`}).join('')+
+ (sec<=0?'':`<g transform="translate(${active?p.x+(T.end?Math.sin(Date.now()/90)*7:0):330} ${active?p.y+8:150})"><rect x="-24" y="0" width="50" height="17" rx="4" fill="#fff" stroke="#2a1f3d" stroke-width="3"/><path d="M-12 0v17M0 0v17M13 0v17" stroke="#4aa8ff" stroke-width="4"/><rect x="-28" y="15" width="190" height="17" rx="8" fill="#5b2bd9" stroke="#2a1f3d" stroke-width="3"/></g>`);
+}
+function teeth(){
+ const sec=T.end?Math.max(0,(T.end-Date.now())/1000):T.left,s=Math.ceil(sec);
+ $('left').textContent=Math.floor(s/60)+':'+pad(s%60);
+ const z=sec>0?Math.min(3,Math.floor((FULL-sec)/30)):4;
+ if(T.end&&z!==zoneWas&&zoneWas>=0)z===4?beep(523,659,784,1047):beep(660,880);
+ zoneWas=z;
+ if(T.end&&sec<=0){T={left:0,end:0};keepT()}
+ const text=sec<=0?'Klaar! Wat een schone tanden!':sec>=FULL&&!T.end?'Pak je tandenborstel en druk op start.':'Poets nu: '+ZONES[z].toLowerCase()+' op het plaatje';
+ if($('zone').textContent!==text)$('zone').textContent=text;
+ $('go').textContent=T.end?'Pauze':sec>0&&sec<FULL?'Verder':'Start';
+ mouth(sec);
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let run=0;
+const loop=()=>{clearInterval(run);teeth();if(T.end)run=setInterval(()=>{teeth();if(!T.end)clearInterval(run)},calm?1000:80)};
+$('go').onclick=()=>{
+ wake();
+ if(T.end)T={left:Math.max(0,(T.end-Date.now())/1000),end:0};
+ else{const l=T.left>0?T.left:FULL;zoneWas=-1;T={left:l,end:Date.now()+l*1000}}
+ keepT();loop();
+};
+$('shut').onclick=()=>$('tanden').close();
+$('join').onclick=()=>{for(const k in KIDS)if(!who.includes(k))who.push(k);keepT();names()};
+$('again').onclick=()=>{T={left:FULL,end:0};zoneWas=-1;keepT();loop()};
+
+/* ---------- voor ouders ---------- */
+const opts=v=>Object.entries(ICONS).map(([k,[n]])=>`<option value="${k}"${k===v?' selected':''}>${n}</option>`).join('');
+const BIN='<svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="#a3281a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h18M10 7V3h6v4M6 7l1 16h12l1-16M11 12v6M15 12v6"/></svg>';
+const LISTS={een:c=>c.chores.een,twee:c=>c.chores.twee,rew:c=>c.rewards,rule:c=>c.rules,job:c=>c.jobs};
+const WHAT={een:'klusje',twee:'klusje',rew:'beloning',rule:'huisregel',job:'klus'};
+const editor=L=>LISTS[L](S.config).map(o=>{const a=`data-l="${L}" data-id="${esc(o.id)}"`,n=`${L}-${esc(o.id)}`,w=WHAT[L]+' '+esc(o.t);return `<div class="ln${L==='job'||L==='rew'?' job':''}"><span id="${n}-v">${ic(o.i)}</span><input id="${n}-t" ${a} data-f="t" maxlength="60" value="${esc(o.t)}" aria-label="Tekst van ${w}"><select id="${n}-i" ${a} data-f="i" aria-label="Plaatje van ${w}">${opts(o.i)}</select>${L==='job'?`<select class="cents" id="${n}-c" ${a} data-f="c" aria-label="Verdienste van ${w}">${[10,15,20,25,30,35,40,45,50].map(c=>`<option value="${c}"${c===+o.c?' selected':''}>${c} cent</option>`).join('')}</select>`:L==='rew'?`<select class="cents" id="${n}-m" ${a} data-f="m" aria-label="Extra schermtijd bij ${w}">${[0,5,10,15,20,30].map(c=>`<option value="${c}"${c===+o.m?' selected':''}>${c?`+${c} min`:'geen min'}</option>`).join('')}</select>`:''}<button class="x" ${a} data-do="del" aria-label="${w} weghalen">${BIN}</button></div>`}).join('')+(LISTS[L](S.config).length<20?`<button class="pill" data-do="add" data-l="${L}">${WHAT[L][0].toUpperCase()+WHAT[L].slice(1)} toevoegen</button>`:'');
+const screenSet=k=>{const c=S.config.screen[k],b=blocked(k),m=minutes(k);
+ return `<div class="card" style="background:var(--${k})"><h3>${KIDS[k]}</h3><div class="big">${b?'Geblokkeerd':`Vandaag ${m?dur(m):'geen schermtijd'}`}</div>${bonus(k)?`<p>Waarvan ${bonus(k)} minuten verdiend met beloningen</p>`:''}${b?`<p>Tot en met ${nice(c.until)}</p>`:''}
+ <div class="chips">${[-10,-5,5,10].map(n=>`<button class="chip" id="adj-${k}-${n}" data-do="adj" data-k="${k}" data-n="${n}">${n>0?'+':'−'}${Math.abs(n)} min</button>`).join('')}<button class="chip" id="nul-${k}" data-do="nul" data-k="${k}">Vandaag niets</button><button class="chip" id="res-${k}" data-do="res" data-k="${k}">Herstel vandaag</button><button class="chip" id="tim-${k}" data-do="tim" data-k="${k}">Timer terug naar begin</button></div>
+ <b>Blokkeren, vanaf vandaag</b><div class="chips">${[[1,'1 dag'],[3,'3 dagen'],[7,'1 week']].map(([n,t])=>`<button class="chip" id="blk-${k}-${n}" data-do="block" data-k="${k}" data-n="${n}">${t}</button>`).join('')}${b?`<button class="chip" id="free-${k}" data-do="free" data-k="${k}" style="background:var(--ink);color:#fff">Blokkade opheffen</button>`:''}</div>
+ <div class="two"><label for="until-${k}">Geblokkeerd tot en met<input type="date" id="until-${k}" data-until="${k}" min="${today}" value="${b?esc(c.until):''}"></label><label for="base-${k}">Minuten per dag<input type="number" inputmode="numeric" min="0" max="600" step="5" id="base-${k}" data-base="${k}" value="${+c.base}"></label></div></div>`};
+const purseSet=k=>{const m=purse(k);return `<div class="card" style="background:var(--${k})"><h3>${KIDS[k]}</h3><div class="big" id="pb-${k}">${euro(m.bal)}</div><div class="chips"><button class="chip" id="pay-${k}" data-do="pay" data-k="${k}" ${m.bal?'':'disabled'}>Uitbetaald</button>${[-10,-5,5,10].map(n=>`<button class="chip" id="cor-${k}-${n}" data-do="cor" data-k="${k}" data-n="${n}">${n>0?'+':'−'}${Math.abs(n)} cent</button>`).join('')}</div>${m.log.length?`<b>Laatste keren</b><ul class="log">${m.log.slice(0,10).map(e=>`<li><span>${esc(e.t)}, ${dateOf(e.d).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})}</span><b>${e.c<0?'−':'+'}${euro(Math.abs(e.c))}</b></li>`).join('')}</ul>`:'<p>Nog niets verdiend.</p>'}</div>`};
+const PARTS={
+ scherm:['Schermtijd',()=>`<p style="margin-bottom:12px">Plus en min gelden alleen voor vandaag. Morgen begint het weer op de minuten per dag.</p>${screenSet('een')}${screenSet('twee')}<button class="pill" data-do="sound">Alarm testen</button>`],
+ klus:['Klusjes',()=>`<h3>Klusjes van ${KIDS.een}</h3>${editor('een')}<h3>Klusjes van ${KIDS.twee}</h3>${editor('twee')}<h3>Vandaag</h3><button class="pill" data-do="wipe">Bord van vandaag leegmaken</button>`],
+ bel:['Beloningen',()=>`<p><label for="per">Een beloning kiezen na</label><select id="per">${[1,2,3,6].map(n=>`<option value="${n}"${n===S.config.per?' selected':''}>${n===1?'elk klusje':n===6?'alle klusjes':n+' klusjes'}</option>`).join('')}</select></p><h3>Beloningen</h3><p style="margin-bottom:12px">Kies je minuten bij een beloning, dan komen die meteen bij de schermtijd van die dag.</p>${editor('rew')}`],
+ geld:['Centjes',()=>`${purseSet('een')}${purseSet('twee')}<h3>Klussen voor centjes</h3>${editor('job')}`],
+ bed:['Bedtijden',()=>`<div class="times"><span></span><b>Naar boven</b><b>${KIDS.een}</b><b>${KIDS.twee}</b>${[1,2,3,4,5,6,0].map(d=>`<b>${DAYS[d]}</b>${['up','een','twee'].map(f=>`<input type="time" id="t-${d}-${f}" data-d="${d}" data-f="${f}" value="${esc(S.config.times[d][f])}" aria-label="${DAYS[d]} ${f==='up'?'naar boven':KIDS[f]}">`).join('')}`).join('')}</div>`],
+ regel:['Huisregels',()=>editor('rule')],
+ pin:['Pincode en namen',()=>'<p style="margin-bottom:12px">Kies een nieuwe pincode van 4 cijfers.</p><button class="pill" data-do="pin">Pincode wijzigen</button><h3>Namen</h3><p style="margin-bottom:12px">Pas hier de namen van de kinderen aan.</p><button class="pill" data-do="names">Namen wijzigen</button>']
+};
+let part='scherm',back=null;
+function settings(){
+ const act=document.activeElement?.id;
+ $('nav').innerHTML=Object.entries(PARTS).map(([k,[n]])=>`<button id="nav-${k}" data-part="${k}" aria-pressed="${k===part}">${n}</button>`).join('');
+ $('set').innerHTML=PARTS[part][1]();if(act)$(act)?.focus({preventScroll:true});
+}
+const undo=(t,fn)=>{back=fn;$('undo').hidden=!fn;$('undot').textContent=t||''};
+$('undob').onclick=()=>{const f=back;undo();f?.();settings()};
+$('nav').onclick=e=>{const p=e.target.dataset.part;if(p){part=p;undo();settings();$('dlg').scrollTop=0}};
+$('set').addEventListener('change',e=>{
+ const el=e.target,{l,id,f,d,until,base}=el.dataset,v=el.value;
+ if(l){const find=c=>LISTS[l](c).find(o=>o.id===id);
+  if(f==='t'&&!v.trim()){el.value=find(S.config)?.t||'';return}
+  change('config',c=>{const o=find(c);if(o)o[f]=f==='c'||f==='m'?+v:v.trim()});if(f==='i')$(`${l}-${id}-v`).innerHTML=ic(v)}
+ else if(d)change('config',c=>{c.times[d][f]=v});
+ else if(until){change('config',c=>{c.screen[until].until=v});settings()}
+ else if(base){change('config',c=>{c.screen[base].base=Math.min(600,Math.max(0,Math.round(+v)||0))});settings()}
+ else if(el.id==='per')change('config',c=>{c.per=+v});
+});
+$('set').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const{do:act,l,id,k}=b.dataset,n=+b.dataset.n;
+ const scr=fn=>{change('config',c=>fn(c.screen[k]));settings()};
+ if(act==='adj'){const m=Math.max(0,minutes(k)+n)-S.config.screen[k].base-bonus(k);scr(s=>{s.adj={d:today,m}})}
+ else if(act==='nul'){const m=-S.config.screen[k].base-bonus(k);scr(s=>{s.adj={d:today,m}})}
+ else if(act==='res')scr(s=>{s.adj={d:'',m:0}});
+ else if(act==='block'){const u=plus(today,n-1);scr(s=>{s.until=u})}
+ else if(act==='free')scr(s=>{s.until=''});
+ else if(act==='tim'){change(k,s=>{s.scr={used:0,start:0}});was[k]=false;b.textContent='Timer staat op begin'}
+ else if(act==='pay'){const c=purse(k).bal,d=today,x='u'+Date.now();if(!c)return;
+  change('m'+k,s=>{s.log.forEach(e=>e.p=1);s.log.unshift({u:x,t:'Uitbetaald',c:-c,d,p:1});s.bal=Math.max(0,s.bal-c);trim(s)});
+  undo(`${euro(c)} uitbetaald aan ${KIDS[k]}`,()=>change('m'+k,s=>{s.log=s.log.filter(e=>e.u!==x);s.bal+=c}));settings()}
+ else if(act==='cor'){const c=Math.max(-purse(k).bal,n),d=today;if(!c)return;
+  change('m'+k,s=>{s.bal=Math.max(0,s.bal+c);s.sum=Math.max(0,s.sum+c);const l=s.log[0];if(l?.fix&&l.d===d){l.c+=c;if(!l.c)s.log.shift()}else s.log.unshift({fix:1,t:'Aangepast',c,d});trim(s)});settings()}
+ else if(act==='sound'){wake();alarmSound()}
+ else if(act==='add'){const o={id:'n'+Date.now().toString(36),t:'Nieuw'+(l==='een'||l==='twee'?' klusje':l==='job'?'e klus':l==='rew'?'e beloning':'e regel'),i:'ster',...(l==='job'?{c:20}:l==='rew'?{m:0}:{})};
+  change('config',c=>{LISTS[l](c).push(copy(o))});settings();const f=$(`${l}-${o.id}-t`);f.focus();f.select()}
+ else if(act==='del'){const i=LISTS[l](S.config).findIndex(o=>o.id===id);if(i<0)return;const o=copy(LISTS[l](S.config)[i]);
+  change('config',c=>{const L=LISTS[l](c),j=L.findIndex(x=>x.id===id);if(j>=0)L.splice(j,1)});
+  undo(`${o.t} is weggehaald`,()=>change('config',c=>{LISTS[l](c).splice(i,0,copy(o))}));settings()}
+ else if(act==='pin')askPin('new');
+ else if(act==='names')begin1(true);
+ else if(act==='wipe'){
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker weten? Tik nog een keer';return}
+  for(const q in KIDS)change(q,s=>{s.done={};s.picks=[]});delete b.dataset.sure;b.textContent='Het bord is leeg'}
+});
+
+/* ---------- pincode: houdt kinderen tegen, geen echte beveiliging ---------- */
+const RESET=()=>load('reset'),FIRST='0000',code=()=>S.config.pin||FIRST;
+let kidPin='',mode='',typed='',firstPin='',fails=0,until=0;
+const dots=()=>$('dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<typed.length?'on':''}"></i>`).join('');
+const loaded=()=>{if((waiting||(db&&!slots.config.ready))&&Date.now()-born<10000){say('Het bord wordt nog geladen. Probeer het zo nog eens.');return false}return true};
+function askPin(m,k){mode=m;kidPin=k;typed='';firstPin='';dots();
+ $('pt').textContent=m==='check'?'Voor ouders':m==='pause'?`Pauze voor ${KIDS[k]}`:'Pincode kiezen';
+ $('pm').textContent=m!=='new'?m==='pause'?'Vraag een ouder om de pincode.':'Typ de pincode.':'Kies 4 cijfers die de kinderen niet weten.';
+ if(!$('pin').open)$('pin').showModal()}
+function enter(){part='scherm';undo();settings();$('dlg').showModal()}
+function key(x){
+ if(x==='stop'){$('pin').close();return}
+ if(x==='wis'){typed=typed.slice(0,-1);dots();return}
+ if(Date.now()<until){$('pm').textContent='Te vaak fout. Wacht even een halve minuut.';return}
+ if(typed.length<4)typed+=x;dots();if(typed.length<4)return;
+ const t=typed;typed='';
+ if(mode!=='new'){
+  if(t===RESET()){fails=0;change('config',c=>{c.pin=FIRST});dots();$('pm').textContent='De pincode is weer 0000. Typ nu 0000.';return}
+  if(t===code()){fails=0;$('pin').close();if(mode==='check')enter();else if(S[kidPin].scr.start){halt(kidPin);was[kidPin]=false;awake()}return}
+  if(++fails>=5){fails=0;until=Date.now()+30000}
+  $('pm').textContent='Dat klopt niet. Probeer het nog eens.';dots()}
+ else if(t===RESET()){$('pm').textContent='Deze code kan niet. Kies 4 andere cijfers.';dots()}
+ else if(!firstPin){firstPin=t;$('pm').textContent='Typ dezelfde pincode nog een keer.';dots()}
+ else if(t!==firstPin){firstPin='';$('pm').textContent='Die waren niet gelijk. Kies opnieuw 4 cijfers.';dots()}
+ else{change('config',c=>{c.pin=t});$('pin').close();$('set').firstElementChild.textContent='De nieuwe pincode is bewaard.'}
+}
+$('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-x="${n}">${n}</button>`).join('')+'<button class="alt" data-x="stop">Terug</button><button data-x="0">0</button><button class="alt" data-x="wis">Wis</button>';
+$('keys').onclick=e=>{const x=e.target.dataset.x;if(x)key(x)};
+$('pin').addEventListener('keydown',e=>{if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('wis')});
+$('open').onclick=()=>{
+ if(loaded())askPin('check')};
+$('close').onclick=()=>$('dlg').close();
+
+/* ---------- volledig scherm: verbergt de balk van de browser ---------- */
+const R=document.documentElement,isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const fullPic=()=>{$('fullpic').setAttribute('d',isFull()?'M9 2v7H2M15 2v7h7M9 22v-7H2M15 22v-7h7':'M2 9V2h7M15 2h7v7M2 15v7h7M22 15v7h-7');$('full').setAttribute('aria-label',isFull()?'Volledig scherm sluiten':'Volledig scherm')};
+/* een weergave binnen een andere app (Android WebView) belooft volledig scherm maar toont dan een leeg vlak */
+const inApp=/; wv\)|\bVersion\/[\d.]+ Chrome\//.test(navigator.userAgent),android=/Android/.test(navigator.userAgent);
+const leave=()=>(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+const asApp=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone;
+$('full').hidden=asApp||inApp||!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+$('full').onclick=async()=>{try{if(isFull())await leave();else{
+  const high=innerHeight;await(R.requestFullscreen?R.requestFullscreen({navigationUI:'hide'}):R.webkitRequestFullscreen());
+  if(android)setTimeout(()=>{if(isFull()&&innerHeight<=high){leave();$('full').hidden=true}},1200)}}catch{say('Volledig scherm lukt hier niet. Open het bord in Chrome.')}};
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,fullPic);fullPic();
+
+/* ---------- tabbladen ---------- */
+$('tab-bord').innerHTML=ic('ster')+'Klusjes';$('tab-geld').innerHTML=ic('munt')+'Centjes';$('tab-regels').innerHTML=ic('huis')+'Huisregels';
+function tab(h){const v=h==='#huisregels'?'regels':h==='#centjes'?'geld':'bord';
+ $('regels').hidden=v!=='regels';$('geld').hidden=v!=='geld';document.querySelector('main').hidden=v!=='bord';
+ for(const i of['bord','geld','regels'])i===v?$('tab-'+i).setAttribute('aria-current','page'):$('tab-'+i).removeAttribute('aria-current')}
+for(const i of['tab-bord','tab-geld','tab-regels'])$(i).addEventListener('click',()=>tab($(i).hash));
+addEventListener('hashchange',()=>tab(location.hash));tab(location.hash);
+
+/* ---------- eerste keer: namen en codes ---------- */
+const useNames=()=>{Object.assign(KIDS,load('namen')||{});for(const k in KIDS)$(k).setAttribute('aria-label',KIDS[k])};
+let only=false;
+function begin1(o){only=o;$('codes').hidden=o;$('st').textContent=o?'Namen wijzigen':'Welkom!';$('wrong').textContent='';$('n1').value=o?KIDS.een:'';$('n2').value=o?KIDS.twee:'';if(!$('start').open)$('start').showModal()}
+$('start').addEventListener('cancel',e=>{if(!only)e.preventDefault()});
+$('sf').onsubmit=e=>{e.preventDefault();
+ const clean=i=>$(i).value.replace(/'/g,'’').replace(/[<>&"`]/g,'').trim(),a=clean('n1'),b=clean('n2'),p=$('c1').value,q=$('c2').value;
+ const bad=!a||!b?'Vul twee namen in.':only?'':!/^\d{4}$/.test(p)?'De pincode moet 4 cijfers hebben.':!/^\d{4}$/.test(q)?'De resetcode moet 4 cijfers hebben.':p===q?'Kies een andere resetcode dan de pincode.':'';
+ $('wrong').textContent=bad;if(bad)return;
+ keep('namen',{een:a,twee:b});if(!only){keep('reset',q);change('config',c=>{c.pin=p})}
+ $('c1').value=$('c2').value='';useNames();draw('config');names();bed('een');bed('twee');if($('dlg').open)settings();$('start').close();
+ if(!load('namen')){begin1(only);$('wrong').textContent='Dit apparaat bewaart niets. Open het bord in Chrome, niet in een privévenster.'}
+ navigator.storage?.persist?.().catch(()=>{})};
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+addEventListener('appinstalled',()=>{$('install').hidden=true});
+$('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('install').hidden=true};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+useNames();if(!load('namen')||!load('reset'))begin1(false);
+names();draw('config');tick();setInterval(tick,1000);loop();
+window.claude?.use?.('db').then(d=>{waiting=false;if(d){db=d;ALL.forEach(listen)}}).catch(()=>{waiting=false});
+}
+</script>
+</body>
+</html>
