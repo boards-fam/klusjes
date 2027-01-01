@@ -1,0 +1,18 @@
+{
+ "id": "/klusjes/vakantie/",
+ "name": "Vakantieplanner",
+ "short_name": "Vakanties",
+ "lang": "nl",
+ "description": "Vakanties plannen: dagplanning, restaurants, documenten en belangrijke informatie",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#e9f0f6",
+ "theme_color": "#0b57a4",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
