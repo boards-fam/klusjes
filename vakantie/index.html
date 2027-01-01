@@ -90,10 +90,15 @@ main{max-width:960px;margin:auto;padding:10px max(16px,env(safe-area-inset-left)
 .tick2 input:checked{background:var(--main);border-color:var(--main)}
 .tick2 input:checked::after{content:"";position:absolute;left:6.500px;top:2.500px;width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .done .tt{text-decoration:line-through;color:var(--dim);font-weight:500}
+.att{position:relative;z-index:1;display:flex;align-items:center;margin-top:6px;border-radius:calc(var(--r)*.8);background:var(--tint);color:var(--acc)}
+.att .open{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border:0;background:none;font-weight:600;text-align:left;text-decoration:none;overflow-wrap:anywhere}.att .i{width:18px;height:18px}
+.day .chip{width:32px;height:32px}.day .chip .i{width:18px;height:18px}.group>p.hint{padding:12px 16px;border-bottom:1px solid var(--hair)}
+input[type=file]{display:block;width:100%;padding:10px;border:1.5px dashed color-mix(in srgb,var(--cink) 40%,transparent);border-radius:calc(var(--r)*.8);font-weight:450}
+input[type=file]::file-selector-button{margin-right:10px;min-height:34px;padding:4px 12px;border:0;border-radius:calc(var(--r)*.6);background:var(--tint);color:var(--acc);font:inherit;font-weight:650}
 .plus{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:4px 17px;border:0;background:none;color:var(--acc);font-weight:600}
 .plus:focus-visible{outline-offset:-3px}
 .quick{display:flex;gap:8px;margin-bottom:14px;max-width:680px}
-.doc{align-items:center;gap:2px;padding:10px 6px 10px 12px}.doc>a,.doc>button.open{flex:1;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;text-align:left;text-decoration:none;overflow-wrap:anywhere}
+.doc{align-items:center;gap:2px;padding:10px 6px 10px 12px}.doc>.open{flex:1;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;text-align:left;text-decoration:none;overflow-wrap:anywhere}
 .doc .th{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:calc(var(--r)*.8);background:var(--tint);color:var(--acc);object-fit:cover;font-weight:700;font-size:12px}
 .doc b{display:block;font-weight:600;line-height:1.3}.doc small{font-size:1rem;color:var(--dim)}
 
@@ -174,7 +179,7 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString
 const I={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',pen:'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',bin:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
  gear:'M4 7h7M17 7h3M4 17h3M13 17h7M14 4.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM10 14.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',box:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',days:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 7.500v.1',food:'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4',places:'M12 21c-5-6-7-9-7-12a7 7 0 0114 0c0 3-2 6-7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
  docs:'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',check:'M4 4h16v16H4zM8 12l3 3 5-6',phone:'M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',
- left:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',save:'M12 3v12M8 11l4 4 4-4M5 19h14',load:'M12 15V4M8 8l4-4 4 4M5 19h14',ok:'M5 12l5 5L19 7',list:'M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1'};
+ bed:'M3 19V6M3 16h18v3M21 16v-3a3 3 0 00-3-3h-7v6M7 12.500a1.500 1.500 0 100-3 1.500 1.500 0 000 3z',shield:'M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM9 12l2 2 4-4',ticket:'M3 7h18v3.500a1.500 1.500 0 000 3V17H3v-3.500a1.500 1.500 0 000-3zM14 7v2M14 11v2M14 15v2',train:'M6 4h12v12H6zM6 10h12M9 13v.1M15 13v.1M8 16l-2 4M16 16l2 4',clip:'M20 11l-8 8a5 5 0 01-7-7l8-8a3.500 3.500 0 015 5l-8 8a1.500 1.500 0 01-2-2l7-7',left:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',save:'M12 3v12M8 11l4 4 4-4M5 19h14',load:'M12 15V4M8 8l4-4 4 4M5 19h14',ok:'M5 12l5 5L19 7',list:'M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 /* plaatjes in tinten van de gekozen kleur: d = donker, m = midden, w = wit */
 const d='fill="var(--c)"',m='fill="color-mix(in srgb,var(--c) 68%,#fff)"',w='fill="#fff"',sun='<circle cx="312" cy="52" r="26" fill="#fff"/>';
@@ -189,25 +194,31 @@ const scene=k=>`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" 
 
 /* ---------- opslag: alles in IndexedDB op dit apparaat ---------- */
 const COLORS=[['Blauw','#0b57a4'],['Petrol','#0f6b6b'],['Groen','#2f7d3b'],['Geel','#ffc400'],['Oranje','#f07a13'],['Rood','#c8322b'],['Roze','#e0568f'],['Paars','#6b46a8']];
-const BACKS=[['Wit','#ffffff'],['Grijs','#f3f4f6'],['Mist','#e9f0f6'],['Mint','#dff1e6'],['Zand','#f3e8d2'],['Perzik','#fde3d6'],['Lila','#ebe4f6'],['Nacht','#14202b']];
+const BACKS=[['Wit','#ffffff'],['Grijs','#f3f4f6'],['Mist','#e9f0f6'],['Mint','#dff1e6'],['Zand','#f3e8d2'],['Perzik','#fde3d6'],['Lila','#ebe4f6']];
 const FONTS={weg:['Strak','Figtree,"Segoe UI",sans-serif'],speels:['Speels','"Baloo 2","Trebuchet MS",sans-serif'],klassiek:['Klassiek','Georgia,"Times New Roman",serif']};
 /* tekstgrootte in procenten; eerder waren het drie namen */
 const OLDSIZE={klein:80,normaal:90,groot:110},sized=v=>Math.min(150,Math.max(60,Number.isFinite(v)?v:OLDSIZE[v]||80));
+const MODES={licht:['Licht'],donker:['Donker'],auto:['Automatisch']},NIGHT='#11161c',sysDark=matchMedia('(prefers-color-scheme:dark)');
 const ROUND={recht:['Recht','3px'],rond:['Rond','14px'],extra:['Extra rond','24px']};
 /* de oude standaardtitel in bewaarde gegevens en reservekopieën wordt de nieuwe */
 const titled=v=>v==='Onze vakanties'?'Vakanties':v;
-const LOOK={title:'Vakanties',color:'#0f6b6b',back:'#ffffff',font:'weg',size:80,round:'rond'};
+const LOOK={title:'Vakanties',color:'#0f6b6b',back:'#ffffff',mode:'licht',font:'weg',size:80,round:'rond'};
 /* soort onderdeel: [uitleg, icoon, tekst van de toevoegknop, tekst als het leeg is] */
 const KIND={days:['Dagplanning','days','Activiteit toevoegen',''],info:['Informatie','info','Informatie toevoegen','Zet hier bijvoorbeeld het adres van het hotel, het vluchtnummer, de boekingscode of noodnummers.'],
  places:['Plekken met adres, link en dag','places','Plek toevoegen','Bewaar hier plekken die je leuk lijken. Kies je er een dag bij, dan staat de plek ook in de dagplanning.'],
  check:['Afvinklijst','check','Toevoegen','Nog niets op deze lijst.'],docs:['Documenten','docs','Document toevoegen','Voeg tickets, boekingen of een foto van je paspoort toe. Ze blijven op dit apparaat.']};
-const newParts=()=>[['Dagplanning','days'],['Belangrijk','info'],['Restaurants','places','food'],['Uitjes','places'],['Documenten','docs'],['Inpaklijst','check']].map(([name,kind,icon])=>({id:uid(),name,kind,icon:icon||KIND[kind][1],items:[]}));
+/* vaste rubrieken bij Belangrijk: naam, icoon, uitleg, voorbeeld bij de titel */
+const CATS={verblijf:['Verblijfsgegevens','bed','Adres, incheckgegevens en reservering','hotel'],persoonlijk:['Belangrijke persoonlijke gegevens','shield','Verzekeringen, telefoonnummers en noodnummers','reisverzekering'],
+ toegang:['Toegangstickets','ticket','Tickets voor musea, parken en voorstellingen','museumticket'],reis:['Reistickets','train','Trein-, vlieg-, bus- en boottickets','treinticket'],overig:['Overig','info','Alles wat nergens anders past','parkeerplaats']};
+/* Belangrijk uit een eerdere versie krijgt de rubrieken er alsnog bij; wat er al in stond komt in Overig */
+const fresh=t=>{for(const p of t.parts)if(p.kind==='info'&&p.name==='Belangrijk'&&p.cats===undefined)p.cats=true;return t};
+const newParts=()=>[['Dagplanning','days'],['Belangrijk','info'],['Restaurants','places','food'],['Uitjes','places'],['Documenten','docs'],['Inpaklijst','check']].map(([name,kind,icon])=>({id:uid(),name,kind,icon:icon||KIND[kind][1],...(name==='Belangrijk'?{cats:true}:{}),items:[]}));
 
 let db,data={look:{...LOOK},trips:[]};
 const bus='BroadcastChannel'in window?new BroadcastChannel('vakantie'):null;
 const openDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('vakantieplanner',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('files')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const get=(s,k)=>new Promise((ok,no)=>{const r=db.transaction(s).objectStore(s).get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function reload(){const v=await get('kv','data');data=v?{look:{...LOOK,...v.look},trips:v.trips||[]}:{look:{...LOOK},trips:[]};data.look.title=titled(data.look.title)}
+async function reload(){const v=await get('kv','data');data=v?{look:{...LOOK,...v.look},trips:v.trips||[]}:{look:{...LOOK},trips:[]};data.look.title=titled(data.look.title);if(data.look.back==='#14202b'){data.look.back=LOOK.back;data.look.mode='donker'}data.trips.forEach(fresh)}
 /* gegevens en bijbehorende bestanden gaan samen in één transactie: of alles staat erin, of niets */
 function write(files=[]){return new Promise((ok,no)=>{const t=db.transaction(['kv','files'],'readwrite');t.oncomplete=()=>{bus?.postMessage(1);ok()};t.onabort=t.onerror=()=>no(t.error);for(const[k,b]of files)t.objectStore('files').put(b,k);t.objectStore('kv').put(data,'data')})}
 async function change(fn,files){
@@ -217,7 +228,9 @@ async function change(fn,files){
  finally{draw()}
 }
 function remove(msg,fn){const old=structuredClone(data);return change(fn).then(ok=>ok&&toast(msg,()=>change(()=>{data=old})))}
-async function tidy(){const used=new Set(data.trips.flatMap(t=>[t.photo,...t.parts.flatMap(p=>p.items.map(i=>i.file))]).filter(Boolean));const s=db.transaction('files','readwrite').objectStore('files');s.getAllKeys().onsuccess=e=>e.target.result.forEach(k=>used.has(k)||s.delete(k))}
+const filesOf=t=>t.parts.flatMap(p=>p.items.flatMap(i=>[...(i.file?[i]:[]),...(i.files||[])]));
+const usedFiles=()=>new Set(data.trips.flatMap(t=>[t.photo,...filesOf(t).map(f=>f.file)]).filter(Boolean));
+async function tidy(){const used=usedFiles();const s=db.transaction('files','readwrite').objectStore('files');s.getAllKeys().onsuccess=e=>e.target.result.forEach(k=>used.has(k)||s.delete(k))}
 
 let tt;
 function toast(msg,undo){const t=$('#toast');clearTimeout(tt);t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Ongedaan maken</button>':''}`;if(undo)$('button',t).onclick=undo;if(t.matches(':popover-open'))t.hidePopover();t.showPopover();tt=setTimeout(hideToast,undo?9000:6000)}
@@ -252,12 +265,13 @@ const DARK='#14202b',on=h=>1.05/(lum(h)+.05)>=(lum(h)+.05)/(lum(DARK)+.05)?'#fff
 const mix=(h,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-p)+255*p).toString(16).padStart(2,'0')).join('');
 const blend=(a,b,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-p)+parseInt(b.slice(i,i+2),16)*p).toString(16).padStart(2,'0')).join('');
 const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
-const cardOf=l=>lum(l.back)<.06?mix(l.back,.1):'#ffffff';
+const backOf=l=>l.mode==='donker'||l.mode==='auto'&&sysDark.matches?NIGHT:l.back,cardOf=b=>lum(b)<.06?mix(b,.07):'#ffffff';
 /* dezelfde kleur, net zo ver naar de tekstkleur toe als nodig is om leesbaar te zijn */
 function readable(c,card){const to=on(card)==='#fff'?'#ffffff':DARK,bg=blend(card,c,.13);let p=0;while(p<1&&ratio(blend(c,to,p),bg)<4.6)p+=.1;return blend(c,to,Math.min(1,p))}
-function paint(){const l=data.look,t=trip(),c=t?t.color:l.color,card=cardOf(l),s=document.documentElement.style;
- for(const[k,v]of Object.entries({main:c,on:on(c),bg:l.back,ink:on(l.back),card,cink:on(card),acc:readable(c,card),r:(ROUND[l.round]||ROUND.rond)[1],font:(FONTS[l.font]||FONTS.weg)[1]}))s.setProperty('--'+k,v);
- s.fontSize=sized(l.size)+'%';s.colorScheme=on(card)==='#fff'?'dark':'light';$('meta[name=theme-color]').content=l.back}
+function paint(){const l=data.look,t=trip(),c=t?t.color:l.color,back=backOf(l),card=cardOf(back),s=document.documentElement.style;
+ for(const[k,v]of Object.entries({main:c,on:on(c),bg:back,ink:on(back),card,cink:on(card),acc:readable(c,card),r:(ROUND[l.round]||ROUND.rond)[1],font:(FONTS[l.font]||FONTS.weg)[1]}))s.setProperty('--'+k,v);
+ s.fontSize=sized(l.size)+'%';s.colorScheme=on(card)==='#fff'?'dark':'light';$('meta[name=theme-color]').content=back}
+sysDark.addEventListener('change',()=>paint());
 
 /* ---------- schermen ---------- */
 const route=()=>location.hash.slice(2).split('/');
@@ -288,7 +302,7 @@ function home(){
 function sum(t,p){const n=p.items.length,c=(one,many)=>n?`${n} ${n===1?one:many}`:'Nog leeg';
  if(p.kind==='days')return`${nDays(t)} ${nDays(t)===1?'dag':'dagen'}`;
  if(p.kind==='check')return n?`${p.items.filter(i=>i.done).length} van ${n} klaar`:'Nog leeg';
- return p.kind==='docs'?c('document','documenten'):p.kind==='places'?c('plek','plekken'):c('notitie','notities')}
+ return p.kind==='docs'?c('document','documenten'):p.kind==='places'?c('plek','plekken'):c('gegeven','gegevens')}
 function tripPage(t,p){
  if(p)return bar(t)+`<main><a class="back" href="${url(t)}">${ic('left')}${esc(t.name)}</a>${SHOW[p.kind](t,p)}</main>`;
  return bar()+`<main><div class="head">${pic(t)}<div class="txt"><h1>${esc(t.name)}</h1><p>${esc(when(t))}${count(t)?`<span class="pill">${count(t)}</span>`:''}</p></div><div class="acts"><button class="ico" data-do="editTrip" aria-label="${esc(t.name)} aanpassen" title="Aanpassen">${ic('pen')}</button><button class="ico" data-do="delTrip" data-id="${esc(t.id)}" aria-label="${esc(t.name)} verwijderen" title="Verwijderen">${ic('bin')}</button></div></div>
@@ -301,11 +315,14 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return'
 const safe=u=>/^https?:\/\//i.test(u||'')?u:'';
 const tick=i=>`<label class="tick2"><input type="checkbox" data-tick="${esc(i.id)}" aria-label="${esc(i.title)} klaar"${i.done?' checked':''}></label>`;
 const title=(p,i)=>`<button class="tt" data-do="edit" data-part="${esc(p.id)}" data-id="${esc(i.id)}">${esc(i.title)}</button>`;
+/* afbeeldingen openen in de planner, pdf's in een nieuw tabblad, de rest wordt opgeslagen */
+const opener=(f,inner)=>{const u=fileUrl(f.file);return isImg(f.type)?`<button class="open" data-do="look" data-file="${esc(f.file)}">${inner}</button>`:`<a class="open" ${u?`href="${u}"`:''} ${SEE.test(f.type)?'target="_blank"':`download="${esc(f.fname)}"`}>${inner}</a>`};
+const sharer=(f,name)=>`<button class="ico" data-do="share" data-file="${esc(f.file)}" aria-label="${esc(name)} delen of opslaan" title="Delen of opslaan">${ic('share')}</button>`;
 function item(p,i,o={}){
  const meta=[o.plan&&i.time&&`<span class="tm">${esc(i.time)}</span>`,o.from&&`<span>${ic(p.icon)}${esc(p.name)}</span>`,i.day&&!o.plan&&`<span>${ic('days')}${o.day}</span>`,i.booked&&`<span>${ic('ok')}Gereserveerd</span>`,
   i.place&&`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.place)}" target="_blank" rel="noopener noreferrer">${ic('places')}${esc(i.place)}</a>`,
   i.phone&&`<a href="tel:${esc(i.phone.replace(/[^\d+]/g,''))}">${ic('phone')}${esc(i.phone)}</a>`,safe(i.link)&&`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${ic('link')}${esc(host(i.link))}</a>`].filter(Boolean).join('');
- return`<li class="item${o.plan&&i.done?' done':''}">${o.plan?tick(i):''}<div class="b">${title(p,i)}${i.text?`<p>${esc(i.text)}</p>`:''}${meta?`<div class="meta">${meta}</div>`:''}</div></li>`;
+ return`<li class="item${o.plan&&i.done?' done':''}">${o.plan?tick(i):''}<div class="b">${title(p,i)}${i.text?`<p>${esc(i.text)}</p>`:''}${meta?`<div class="meta">${meta}</div>`:''}${(i.files||[]).map(f=>`<div class="att">${opener(f,`${ic('clip')}<span>${esc(f.fname)}</span>`)}${sharer(f,f.fname)}</div>`).join('')}</div></li>`;
 }
 const SHOW={
  days(t,p){
@@ -317,13 +334,14 @@ const SHOW={
    +Array.from({length:n},(_,k)=>k+1).map(k=>{const a=all.filter(([,i])=>i.day===k);return`<section class="day"><h3>Dag ${k}${dated(t)?`<small>${dayName(t,k,1)}</small>`:''}${k===now?'<span class="pill">Vandaag</span>':''}</h3><div class="group">${a.length?`<ul>${li(a)}</ul>`:''}<button class="plus" data-do="add" data-day="${k}" aria-label="Toevoegen aan dag ${k}">${ic('plus')}Toevoegen</button></div></section>`}).join('')
    +(dated(t)?'':`<div class="day"><div class="end"><button class="btn soft" data-do="moreDays">${ic('plus')}Dag erbij</button>${n>1?'<button class="btn soft" data-do="lessDays">Laatste dag weg</button>':''}</div></div>`);
  },
- info:(t,p)=>sec(p)+(p.items.length?`<ul class="group cards">${p.items.map(i=>item(p,i)).join('')}</ul>`:none(p)),
+ info:(t,p)=>p.cats?sec(p,'','')+Object.entries(CATS).map(([k,[name,icon,hint]])=>{const a=p.items.filter(i=>(i.cat||'overig')===k);return k==='overig'&&!a.length?'':`<section class="day"><h3><span class="chip">${ic(icon)}</span>${name}</h3><div class="group cards">${a.length?`<ul>${a.map(i=>item(p,i)).join('')}</ul>`:`<p class="hint">${hint}</p>`}<button class="plus" data-do="add" data-cat="${k}" aria-label="Toevoegen aan ${name}">${ic('plus')}Toevoegen</button></div></section>`}).join('')
+  :sec(p)+(p.items.length?`<ul class="group cards">${p.items.map(i=>item(p,i)).join('')}</ul>`:none(p)),
  places:(t,p)=>sec(p,p.icon==='food'?'Restaurant toevoegen':undefined)+(p.items.length?`<ul class="group cards">${p.items.map(i=>item(p,i,{day:esc(`Dag ${i.day}${dated(t)&&i.day<=nDays(t)?', '+dayName(t,i.day):''}${i.time?' om '+i.time:''}`)})).join('')}</ul>`:none(p)),
  check:(t,p)=>sec(p,'','')+`<form class="quick" data-quick><input name="title" aria-label="Nieuw op de lijst" placeholder="Bijvoorbeeld opladers" maxlength="200" autocomplete="off" required><button class="btn">Toevoegen</button></form>`
   +(p.items.length?`<ul class="group cards">${p.items.map(i=>`<li class="item${i.done?' done':''}">${tick(i)}<div class="b">${title(p,i)}</div></li>`).join('')}</ul>`:none(p)),
  docs:(t,p)=>sec(p,undefined,'addDocs')+(p.items.length?`<ul class="group cards">${p.items.map(i=>{const u=fileUrl(i.file),img=isImg(i.type),ext=(i.fname.match(/\.(\w{1,5})$/)?.[1]||'doc').toUpperCase(),
   inner=`${img&&u?`<img class="th" src="${u}" alt="">`:`<span class="th">${esc(ext)}</span>`}<span><b>${esc(i.title)}</b><small>${size(i.size)}</small></span>`;
-  return`<li class="item doc">${img?`<button class="open" data-do="look" data-id="${esc(i.id)}">${inner}</button>`:`<a ${u?`href="${u}"`:''} ${SEE.test(i.type)?'target="_blank"':`download="${esc(i.fname)}"`}>${inner}</a>`}<button class="ico" data-do="share" data-id="${esc(i.id)}" aria-label="${esc(i.title)} delen of opslaan">${ic('share')}</button><button class="ico" data-do="edit" data-part="${esc(p.id)}" data-id="${esc(i.id)}" aria-label="${esc(i.title)} aanpassen">${ic('pen')}</button></li>`}).join('')}</ul>`:none(p))
+  return`<li class="item doc">${opener(i,inner)}${sharer(i,i.title)}<button class="ico" data-do="edit" data-part="${esc(p.id)}" data-id="${esc(i.id)}" aria-label="${esc(i.title)} aanpassen">${ic('pen')}</button></li>`}).join('')}</ul>`:none(p))
 };
 /* alleen deze soorten openen in de browser zelf; de rest (ook html en svg) wordt opgeslagen */
 const SEE=/^(application\/pdf|text\/plain)$/,isImg=t=>/^image\/(png|jpe?g|gif|webp|avif|heic|heif)$/.test(t);
@@ -345,14 +363,14 @@ async function shrink(file){const u=URL.createObjectURL(file);try{const im=new I
 function tripForm(t){
  const id=t?.id,v=t||{color:COLORS[data.trips.length%COLORS.length][1],scene:'stad'};
  sheet(t?'Vakantie aanpassen':'Vakantie toevoegen',
-  fld('name','Waar gaan jullie heen?',v.name,'placeholder="Bijvoorbeeld Londen"')
+  fld('name','Bestemming',v.name,'placeholder="Bijvoorbeeld Londen"')
   +`<div class="two">${fld('from','Van',v.from,'type="date"')}${fld('to','Tot en met',v.to,'type="date"')}</div>`
   +fld('when','Nog geen precieze datum?',v.when,'placeholder="Bijvoorbeeld september 2027"','Schrijf dan hier ongeveer wanneer, met het jaartal erbij.')
   +colors('color','Kleur',v.color,COLORS)
   +`<fieldset class="pics"><legend>Plaatje</legend><div class="opts">${Object.entries(SCENE).map(([k,[l]])=>`<label><input type="radio" name="scene" value="${k}"${k===v.scene?' checked':''}><span class="pic">${scene(k)}</span>${l}</label>`).join('')}</div></fieldset>`
   +`<label class="f"><span>Of een eigen foto</span><input type="file" name="photo" accept="image/*"></label>${v.photo?'<label class="tick"><input type="checkbox" name="nophoto">Eigen foto weghalen</label>':''}`,
   async(x)=>{
-   if(!x.name)return'Vul in waar jullie heen gaan.';
+   if(!x.name)return'Vul een bestemming in.';
    if(!!x.from!==!!x.to)return'Vul allebei de datums in, of laat ze allebei leeg.';
    if(x.from&&x.to<x.from)return'De einddatum ligt voor de begindatum.';
    if(x.from&&ms(x.to)-ms(x.from)>180*DAY)return'Een vakantie kan hier hooguit een half jaar duren. Kloppen de datums?';
@@ -370,18 +388,30 @@ function delTrip(id){
   await remove(`${t.name} is verwijderd`,()=>{data.trips=data.trips.filter(q=>q.id!==id)});
  },{ok:'Verwijderen'});
 }
-function itemForm(p,i,day){
- const t=trip(),tid=t.id,pid=p.id,id=i?.id,v=i||{day:day||0},k=p.kind;
+/* leest een gekozen bestand in: [opslag, omschrijving] */
+async function readFile(f){const id=uid();return[[id,new Blob([await f.arrayBuffer()],{type:f.type})],{file:id,fname:f.name,type:f.type,size:f.size}]}
+const bare=n=>n.replace(/\.\w{1,5}$/,'')||n;
+function itemForm(p,i,day,cat='overig'){
+ const t=trip(),tid=t.id,pid=p.id,id=i?.id,v=i||{day:day||0,cat},k=p.kind;
  const dayF=`<div class="two"><label class="f"><span>Dag</span><select name="day"><option value="0">Nog geen dag</option>${Array.from({length:Math.max(nDays(t),v.day||0)},(_,n)=>n+1).map(n=>`<option value="${n}"${n===v.day?' selected':''}>Dag ${n}${dated(t)&&n<=nDays(t)?', '+dayName(t,n):''}</option>`).join('')}</select></label>${fld('time','Tijd',v.time,'type="time"')}</div>`;
  const text=`<label class="f"><span>${k==='info'?'Informatie':'Notitie'}</span><textarea name="text" maxlength="5000">${esc(v.text)}</textarea></label>`,place=fld('place','Adres of plek',v.place),link=fld('link','Website',v.link,'inputmode="url"'),phone=fld('phone','Telefoon',v.phone,'inputmode="tel"');
- const body={days:()=>fld('title','Wat gaan jullie doen?',v.title)+dayF+place+link+text,info:()=>fld('title','Titel',v.title,'placeholder="Bijvoorbeeld hotel"')+text+place+phone+link,
+ const body={days:()=>fld('title','Activiteit',v.title)+dayF+place+link+text,info:()=>(p.cats?`<label class="f"><span>Rubriek</span><select name="cat">${Object.entries(CATS).map(([k,[l]])=>`<option value="${k}"${k===(v.cat||'overig')?' selected':''}>${l}</option>`).join('')}</select></label>`:'')+fld('title','Titel',v.title,`placeholder="Bijvoorbeeld ${CATS[p.cats&&v.cat||'overig'][3]}"`)
+   +`<fieldset><legend>Pdf's en foto's</legend>${(v.files||[]).map(f=>`<label class="tick"><input type="checkbox" name="keep" value="${esc(f.file)}" checked><span>${esc(f.fname)}</span></label>`).join('')}${v.files?.length?'<p class="hint">Haal het vinkje weg om een bestand te verwijderen.</p>':''}<input type="file" name="add" accept="application/pdf,image/*" multiple aria-label="Pdf's of foto's toevoegen"></fieldset>`
+   +text+phone+place+link,
   places:()=>fld('title','Naam',v.title)+place+phone+link+dayF+`<label class="tick"><input type="checkbox" name="booked"${v.booked?' checked':''}>Gereserveerd</label>`+text,check:()=>fld('title','Naam',v.title),docs:()=>fld('title','Naam',v.title)}[k]();
  const find=()=>trip(tid)?.parts.find(q=>q.id===pid);
- sheet(i?'Aanpassen':k==='places'&&p.icon==='food'?'Restaurant toevoegen':KIND[k][2],body,async x=>{
+ sheet(i?'Aanpassen':k==='places'&&p.icon==='food'?'Restaurant toevoegen':KIND[k][2],body,async(x,f)=>{
+  let files=[];
+  if(k==='info'){
+   const more=[...f.elements.add.files],keep=new FormData(f).getAll('keep');delete x.add;delete x.keep;
+   if(!x.title&&more.length)x.title=bare(more[0].name);
+   const big=more.find(a=>a.size>50e6);if(big)return`${big.name} is te groot (meer dan 50 MB).`;
+   if(x.title)try{const got=await Promise.all(more.map(readFile));files=got.map(a=>a[0]);x.files=[...(v.files||[]).filter(a=>keep.includes(a.file)),...got.map(a=>a[1])]}catch{return'Het bestand kan niet worden gelezen.'}
+  }
   if(!x.title)return'Vul een naam in.';
   if(x.link&&!/^https?:\/\//i.test(x.link)){if(/^[a-z][\w+.-]*:(?!\d)/i.test(x.link))return'Een website begint met https://';x.link='https://'+x.link}
   if('day'in x)x.day=+x.day;if(k==='places')x.booked=!!x.booked;
-  await change(()=>{const q=find();if(!q)return;const o=id&&q.items.find(a=>a.id===id);if(o)Object.assign(o,x);else q.items.push({id:uid(),...x})});
+  await change(()=>{const q=find();if(!q)return;const o=id&&q.items.find(a=>a.id===id);if(o)Object.assign(o,x);else q.items.push({id:uid(),...x})},files);
  },{focus:!i,del:i&&(()=>remove(`${i.title} is verwijderd`,()=>{const q=find();if(q)q.items=q.items.filter(a=>a.id!==id)}))});
 }
 function partsForm(){
@@ -410,7 +440,7 @@ function settings(){
  const l=data.look;
  return bar()+`<main><div class="top"><h1>Instellingen</h1></div><div class="sets">
  <section><h2>Uiterlijk</h2><div class="card"><fieldset><legend>Tekstgrootte</legend><div class="step"><button type="button" data-do="textSize" data-by="-5" aria-label="Kleinere letters" style="font-size:14px">A</button><output id="ts">${sized(l.size)}%</output><button type="button" data-do="textSize" data-by="5" aria-label="Grotere letters" style="font-size:21px">A</button></div></fieldset>
- ${colors('color','Hoofdkleur',l.color,COLORS)}${colors('back','Achtergrond',l.back,BACKS)}${radios('font','Lettertype',l.font,FONTS)}${radios('round','Hoeken',l.round,ROUND)}
+ ${radios('mode','Weergave',l.mode,MODES)}<p class="hint">Automatisch volgt de instelling van je apparaat.</p>${colors('color','Hoofdkleur',l.color,COLORS)}${colors('back','Achtergrond bij lichte weergave',l.back,BACKS)}${radios('font','Lettertype',l.font,FONTS)}${radios('round','Hoeken',l.round,ROUND)}
  <p class="hint">De kleur en het plaatje van een vakantie kies je in die vakantie zelf, met het potlood.</p></div></section>
  <section><h2>Hoofdscherm</h2><div class="card">${fld('title','Titel',l.title)}</div></section>
  <section><h2>Reservekopie</h2><div class="group"><p class="hint">Alles staat alleen op dit apparaat. Met een reservekopie raak je niets kwijt en kun je alles ook op een ander apparaat zetten. Documenten gaan mee, dus bewaar het bestand op een veilige plek.</p><button class="go" data-do="backup">${ic('save')}Reservekopie maken</button><button class="go" data-do="restore">${ic('load')}Reservekopie terugzetten</button></div></section>
@@ -424,24 +454,25 @@ const b64=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.resu
 function give(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 async function backup(){try{
  const parts=[`{"app":"vakantieplanner","data":${JSON.stringify(data)},"files":{`];let n=0;
- for(const id of new Set(data.trips.flatMap(t=>[t.photo,...t.parts.flatMap(p=>p.items.map(i=>i.file))]).filter(Boolean))){const b=await get('files',id);if(b)parts.push(`${n++?',':''}${JSON.stringify(id)}:{"type":${JSON.stringify(b.type)},"b64":"${await b64(b)}"}`)}
+ for(const id of usedFiles()){const b=await get('files',id);if(b)parts.push(`${n++?',':''}${JSON.stringify(id)}:{"type":${JSON.stringify(b.type)},"b64":"${await b64(b)}"}`)}
  parts.push('}}');const d=new Date;give(new Blob(parts,{type:'application/json'}),`vakantieplanner-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`);toast('De reservekopie is gemaakt.');
 }catch{toast('De reservekopie maken is niet gelukt.')}}
 /* een bestand van buiten: alleen bekende velden met het juiste type overnemen */
 const str=(v,n=300)=>typeof v==='string'?v.slice(0,n):'',ID=/^[\w-]{1,40}$/,num=v=>Number.isInteger(v)&&v>0&&v<400?v:0;
+const cleanFile=i=>({file:ID.test(i.file||'')?i.file:'',fname:str(i.fname)||'document',type:str(i.type,100),size:Number(i.size)||0});
 function clean(t){
  if(!t||!ID.test(t.id)||!str(t.name))return null;const a=ISO.test(t.from)&&ISO.test(t.to)&&ms(t.to)>=ms(t.from)&&ms(t.to)-ms(t.from)<=180*DAY;
  return{id:t.id,name:str(t.name),n:Math.min(num(t.n)||3,180),from:a?t.from:'',to:a?t.to:'',when:str(t.when),arch:!!t.arch,color:HEX.test(t.color)?t.color:COLORS[0][1],scene:Object.hasOwn(SCENE,t.scene)?t.scene:'stad',photo:ID.test(t.photo||'')?t.photo:'',
-  parts:(Array.isArray(t.parts)?t.parts:[]).filter(p=>p&&ID.test(p.id)&&Object.hasOwn(KIND,p.kind)).map(p=>({id:p.id,name:str(p.name,40)||KIND[p.kind][0],kind:p.kind,icon:Object.hasOwn(I,p.icon)?p.icon:KIND[p.kind][1],
-   items:(Array.isArray(p.items)?p.items:[]).filter(i=>i&&ID.test(i.id)&&str(i.title)).map(i=>({id:i.id,title:str(i.title),text:str(i.text,5000),place:str(i.place),link:safe(str(i.link,2000)),phone:str(i.phone),day:num(i.day),time:/^\d\d:\d\d$/.test(i.time)?i.time:'',booked:!!i.booked,done:!!i.done,...(p.kind==='docs'?{file:ID.test(i.file||'')?i.file:'',fname:str(i.fname)||'document',type:str(i.type,100),size:Number(i.size)||0}:{})}))}))};
+  parts:(Array.isArray(t.parts)?t.parts:[]).filter(p=>p&&ID.test(p.id)&&Object.hasOwn(KIND,p.kind)).map(p=>({id:p.id,name:str(p.name,40)||KIND[p.kind][0],kind:p.kind,icon:Object.hasOwn(I,p.icon)?p.icon:KIND[p.kind][1],...(typeof p.cats==='boolean'?{cats:p.cats}:{}),
+   items:(Array.isArray(p.items)?p.items:[]).filter(i=>i&&ID.test(i.id)&&str(i.title)).map(i=>({id:i.id,title:str(i.title),text:str(i.text,5000),place:str(i.place),link:safe(str(i.link,2000)),phone:str(i.phone),day:num(i.day),time:/^\d\d:\d\d$/.test(i.time)?i.time:'',booked:!!i.booked,done:!!i.done,...(p.kind==='docs'?cleanFile(i):{}),...(p.kind==='info'?{cat:Object.hasOwn(CATS,i.cat)?i.cat:'overig',files:(Array.isArray(i.files)?i.files:[]).filter(f=>f&&ID.test(f.file||'')).map(cleanFile)}:{})}))}))};
 }
 async function restore(file){
  let x,trips,files=[];
- try{x=JSON.parse(await file.text());if(x.app!=='vakantieplanner')throw 0;trips=x.data.trips.map(clean).filter(Boolean);
+ try{x=JSON.parse(await file.text());if(x.app!=='vakantieplanner')throw 0;trips=x.data.trips.map(clean).filter(Boolean).map(fresh);
   for(const[id,f]of Object.entries(x.files||{}))if(ID.test(id))files.push([id,new Blob([Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0))],{type:str(f.type,100)})])}
  catch{return toast('Dit is geen reservekopie van de vakantieplanner.')}
  const same=trips.filter(t=>trip(t.id)).length,go=async()=>{shown='';const ok=await change(()=>{const ids=new Set(trips.map(t=>t.id));data.trips=[...data.trips.filter(t=>!ids.has(t.id)),...trips];
-   const l=x.data.look||{};for(const[k,o]of[['font',FONTS],['round',ROUND]])if(Object.hasOwn(o,l[k]))data.look[k]=l[k];data.look.size=sized(l.size);for(const k of['color','back'])if(HEX.test(l[k]))data.look[k]=l[k];if(str(l.title,60))data.look.title=titled(str(l.title,60))},files);
+   const l=x.data.look||{};for(const[k,o]of[['mode',MODES],['font',FONTS],['round',ROUND]])if(Object.hasOwn(o,l[k]))data.look[k]=l[k];data.look.size=sized(l.size);for(const k of['color','back'])if(HEX.test(l[k]))data.look[k]=l[k];if(str(l.title,60))data.look.title=titled(str(l.title,60))},files);
   if(ok)toast(trips.length===1?'1 vakantie is teruggezet.':`${trips.length} vakanties zijn teruggezet.`)};
  if(!same)return go();
  sheet('Reservekopie terugzetten',`<p>${same===1?'1 vakantie uit de kopie staat':same+' vakanties uit de kopie staan'} al op dit apparaat. Die ${same===1?'wordt':'worden'} vervangen door de versie uit de kopie. Andere vakanties blijven staan.</p>`,go,{ok:'Vervangen'});
@@ -449,7 +480,7 @@ async function restore(file){
 function pick(accept,many,fn){const i=$('#pick');i.value='';i.accept=accept;i.multiple=many;i.onchange=()=>i.files.length&&fn([...i.files]);i.click()}
 async function addDocs(list,tid,pid){
  const big=list.filter(f=>f.size>50e6),ok=list.filter(f=>f.size<=50e6),files=[],items=[];
- try{for(const f of ok){const id=uid();files.push([id,new Blob([await f.arrayBuffer()],{type:f.type})]);items.push({id:uid(),title:f.name.replace(/\.\w{1,5}$/,'')||f.name,file:id,fname:f.name,type:f.type,size:f.size})}}catch{return toast('Het bestand kan niet worden gelezen.')}
+ try{for(const f of ok){const[blob,about]=await readFile(f);files.push(blob);items.push({id:uid(),title:bare(f.name),...about})}}catch{return toast('Het bestand kan niet worden gelezen.')}
  if(items.length&&!await change(()=>trip(tid)?.parts.find(p=>p.id===pid)?.items.push(...items),files))return;
  if(big.length)toast(`${big.map(f=>f.name).join(', ')}: te groot (meer dan 50 MB).`);
 }
@@ -460,11 +491,11 @@ const DO={
  editTrip:()=>tripForm(trip()),parts:partsForm,
  delTrip:b=>delTrip(b.dataset.id),
  store(){const t=trip(),to=!t.arch;change(()=>{t.arch=to}).then(ok=>ok&&toast(to?`${t.name} staat in het archief.`:`${t.name} is terug uit het archief.`))},
- add:b=>itemForm(part(trip()),null,+b.dataset.day||0),
+ add:b=>itemForm(part(trip()),null,+b.dataset.day||0,b.dataset.cat),
  edit(b){const p=trip().parts.find(p=>p.id===b.dataset.part);itemForm(p,p.items.find(i=>i.id===b.dataset.id))},
  addDocs(){const t=trip(),p=part(t);pick('',true,l=>addDocs(l,t.id,p.id))},
- look(b){const i=part(trip()).items.find(i=>i.id===b.dataset.id),u=fileUrl(i.file);if(!u)return toast('Dit bestand kan niet worden geopend.');const g=$('#view');g.innerHTML=`<div class="dh"><b>${esc(i.title)}</b><button class="ico" data-do="close" aria-label="Sluiten">${ic('x')}</button></div><img src="${u}" alt="${esc(i.title)}">`;g.showModal()},
- share(b){const i=part(trip()).items.find(i=>i.id===b.dataset.id),x=blobs.get(i.file);if(!x)return toast('Dit bestand kan niet worden geopend.');const f=new File([x],i.fname,{type:x.type});if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')give(x,i.fname)});else give(x,i.fname)},
+ look(b){const f=filesOf(trip()).find(f=>f.file===b.dataset.file),u=fileUrl(f.file),name=f.title||f.fname;if(!u)return toast('Dit bestand kan niet worden geopend.');const g=$('#view');g.innerHTML=`<div class="dh"><b>${esc(name)}</b><button class="ico" data-do="close" aria-label="Sluiten">${ic('x')}</button></div><img src="${u}" alt="${esc(name)}">`;g.showModal()},
+ share(b){const i=filesOf(trip()).find(f=>f.file===b.dataset.file),x=blobs.get(i.file);if(!x)return toast('Dit bestand kan niet worden geopend.');const f=new File([x],i.fname,{type:x.type});if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')give(x,i.fname)});else give(x,i.fname)},
  /* de pagina groeit mee; schuif haar zo dat de knop onder je vinger blijft */
  textSize(b){const y=b.getBoundingClientRect().top,v=data.look.size=sized(sized(data.look.size)+Number(b.dataset.by));paint();$('#ts').textContent=v+'%';for(const q of $$('.step button'))q.disabled=sized(v+Number(q.dataset.by))===v;scrollBy(0,b.getBoundingClientRect().top-y);clearTimeout(lt);lt=setTimeout(()=>change(()=>{}),250)},
  moreDays(){const t=trip();change(()=>{t.n=Math.min(180,nDays(t)+1)})},lessDays(){const t=trip();change(()=>{t.n=Math.max(1,nDays(t)-1)})},
