@@ -8,4 +8,4 @@ De lettertypen Baloo 2 en Nunito vallen onder de SIL Open Font License (zie `fon
 
 ## Vakantieplanner
 
-In de map `vakantie` staat een losse vakantieplanner (`/klusjes/vakantie/`): per vakantie een dagplanning, belangrijke informatie, restaurants, uitjes, documenten en een inpaklijst. Alles, ook de documenten, blijft op het apparaat zelf (IndexedDB) en gaat mee in een reservekopie. Het lettertype Overpass valt onder de SIL Open Font License.
+In de map `vakantie` staat een losse vakantieplanner (`/klusjes/vakantie/`): per vakantie een dagplanning, belangrijke informatie, restaurants, uitjes, documenten en een inpaklijst. Alles, ook de documenten, blijft op het apparaat zelf (IndexedDB) en gaat mee in een reservekopie. Het lettertype Figtree valt onder de SIL Open Font License.
