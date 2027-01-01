@@ -177,7 +177,9 @@ const FONTS={weg:['Strak','Overpass,"Segoe UI",sans-serif'],speels:['Speels','"B
 /* tekstgrootte in procenten; eerder waren het drie namen */
 const OLDSIZE={klein:80,normaal:90,groot:110},sized=v=>Math.min(150,Math.max(60,Number.isFinite(v)?v:OLDSIZE[v]||90));
 const ROUND={recht:['Recht','3px'],rond:['Rond','14px'],extra:['Extra rond','24px']};
-const LOOK={title:'Onze vakanties',color:'#0b57a4',back:'#e9f0f6',font:'weg',size:90,round:'rond'};
+/* de oude standaardtitel in bewaarde gegevens en reservekopieën wordt de nieuwe */
+const titled=v=>v==='Onze vakanties'?'Vakanties':v;
+const LOOK={title:'Vakanties',color:'#0b57a4',back:'#e9f0f6',font:'weg',size:90,round:'rond'};
 /* soort onderdeel: [uitleg, icoon, tekst van de toevoegknop, tekst als het leeg is] */
 const KIND={days:['Dagplanning','days','Activiteit toevoegen',''],info:['Informatie','info','Informatie toevoegen','Zet hier bijvoorbeeld het adres van het hotel, het vluchtnummer, de boekingscode of noodnummers.'],
  places:['Plekken met adres, link en dag','places','Plek toevoegen','Bewaar hier plekken die je leuk lijken. Kies je er een dag bij, dan staat de plek ook in de dagplanning.'],
@@ -188,7 +190,7 @@ let db,data={look:{...LOOK},trips:[]};
 const bus='BroadcastChannel'in window?new BroadcastChannel('vakantie'):null;
 const openDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('vakantieplanner',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('files')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const get=(s,k)=>new Promise((ok,no)=>{const r=db.transaction(s).objectStore(s).get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function reload(){const v=await get('kv','data');data=v?{look:{...LOOK,...v.look},trips:v.trips||[]}:{look:{...LOOK},trips:[]}}
+async function reload(){const v=await get('kv','data');data=v?{look:{...LOOK,...v.look},trips:v.trips||[]}:{look:{...LOOK},trips:[]};data.look.title=titled(data.look.title)}
 /* gegevens en bijbehorende bestanden gaan samen in één transactie: of alles staat erin, of niets */
 function write(files=[]){return new Promise((ok,no)=>{const t=db.transaction(['kv','files'],'readwrite');t.oncomplete=()=>{bus?.postMessage(1);ok()};t.onabort=t.onerror=()=>no(t.error);for(const[k,b]of files)t.objectStore('files').put(b,k);t.objectStore('kv').put(data,'data')})}
 async function change(fn,files){
@@ -406,7 +408,7 @@ async function restore(file){
   for(const[id,f]of Object.entries(x.files||{}))if(ID.test(id))files.push([id,new Blob([Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0))],{type:str(f.type,100)})])}
  catch{return toast('Dit is geen reservekopie van de vakantieplanner.')}
  const same=trips.filter(t=>trip(t.id)).length,go=async()=>{const ok=await change(()=>{const ids=new Set(trips.map(t=>t.id));data.trips=[...data.trips.filter(t=>!ids.has(t.id)),...trips];
-   const l=x.data.look||{};for(const[k,o]of[['font',FONTS],['round',ROUND]])if(Object.hasOwn(o,l[k]))data.look[k]=l[k];data.look.size=sized(l.size);for(const k of['color','back'])if(HEX.test(l[k]))data.look[k]=l[k];if(str(l.title,60))data.look.title=str(l.title,60)},files);
+   const l=x.data.look||{};for(const[k,o]of[['font',FONTS],['round',ROUND]])if(Object.hasOwn(o,l[k]))data.look[k]=l[k];data.look.size=sized(l.size);for(const k of['color','back'])if(HEX.test(l[k]))data.look[k]=l[k];if(str(l.title,60))data.look.title=titled(str(l.title,60))},files);
   if(ok)toast(trips.length===1?'1 vakantie is teruggezet.':`${trips.length} vakanties zijn teruggezet.`)};
  if(!same)return go();
  sheet('Reservekopie terugzetten',`<p>${same===1?'1 vakantie uit de kopie staat':same+' vakanties uit de kopie staan'} al op dit apparaat. Die ${same===1?'wordt':'worden'} vervangen door de versie uit de kopie. Andere vakanties blijven staan.</p>`,go,{ok:'Vervangen'});
