@@ -36,11 +36,12 @@ svg{display:block}
 .bar b{flex:1;text-align:right;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{max-width:1120px;margin:auto;padding:28px max(16px,env(safe-area-inset-left)) 96px}
 .top{margin-bottom:22px}.top h1{font-size:2rem;font-weight:900}
-.old{margin:40px 0 16px;font-size:1.4rem}
 .blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
 .trip{display:flex;flex-direction:column;min-height:270px;border-radius:calc(var(--r)*1.4);overflow:hidden;background:var(--c);color:var(--co);text-decoration:none}
 .pic{position:relative;flex:1;min-height:150px;background:color-mix(in srgb,var(--c) 42%,#fff);overflow:hidden}
 .pic :is(svg,img){position:absolute;inset:0;width:100%;height:calc(100% + 1px);object-fit:cover}
+.cell{position:relative;display:grid}.cell .ico{position:absolute;top:8px;right:8px;background:var(--card);color:var(--cink)}
+.more{margin-top:24px}
 .trip .txt{padding:14px 18px 16px}
 .trip h2{font-size:1.5rem;font-weight:900}
 .trip .sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:4px}
@@ -51,10 +52,10 @@ main{max-width:1120px;margin:auto;padding:28px max(16px,env(safe-area-inset-left
 .add small{font-size:1rem;font-weight:450}
 
 .head{background:var(--main);color:var(--on)}
-.head .in{max-width:1120px;margin:auto;display:grid;grid-template-columns:1fr minmax(0,420px);min-height:210px}
-.head .txt{align-self:center;padding:22px 16px}
-.head h1{font-size:2.2rem;font-weight:900}
-.head p{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px;font-size:1.1rem}.head .btn{margin-top:14px;margin-left:-4px;min-height:44px;padding:6px 14px}
+.head .in{max-width:1120px;margin:auto;display:grid;grid-template-columns:1fr auto 190px;align-items:center;min-height:92px}
+.head .txt{padding:10px 16px}.head .acts{display:flex;padding-right:10px}.head .pic{align-self:stretch;min-height:0}
+.head h1{font-size:1.6rem;font-weight:900}
+.head p{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:3px}
 /* onderdelen van een vakantie als blokken */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 7px),220px),1fr));gap:14px}
 .tile{display:flex;flex-direction:column;border-radius:calc(var(--r)*1.4);overflow:hidden;background:var(--main);color:var(--on);text-decoration:none}
@@ -64,8 +65,8 @@ main{max-width:1120px;margin:auto;padding:28px max(16px,env(safe-area-inset-left
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-12px 0 8px -4px;padding-right:10px;font-weight:700;text-decoration:none}
 .step{display:flex;align-items:center;gap:10px}.step output{min-width:4em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .step button{width:56px;height:48px;padding:0;border:2px solid currentColor;border-radius:var(--r);background:none;font-weight:800}.step button:disabled{opacity:.35}
-@media(min-width:800px){.top h1{font-size:2.6rem}.head h1{font-size:3rem}}
-@media(max-width:640px){.head .in{grid-template-columns:1fr 38%;min-height:150px}.head .txt{padding:12px 16px}.head .btn{margin-top:10px}main{padding-top:20px}.tile .art{height:72px}.tile .i{width:40px;height:40px}.tile .txt{padding:9px 12px 10px}.tiles .add{min-height:130px}}
+@media(min-width:800px){.top h1{font-size:2.6rem}}
+@media(max-width:640px){.head .in{grid-template-columns:1fr auto 84px;min-height:80px}.head .acts{padding-right:4px}main{padding-top:20px}.tile .art{height:72px}.tile .i{width:40px;height:40px}.tile .txt{padding:9px 12px 10px}.tiles .add{min-height:130px}}
 .sec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .sec h2{font-size:1.6rem}
 .none{padding:28px 20px;border:2px dashed var(--line);border-radius:var(--r);max-width:62ch}
@@ -154,7 +155,7 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString
 
 /* ---------- iconen en plaatjes ---------- */
 const I={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',pen:'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',bin:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
- days:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 7.500v.1',food:'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4',places:'M12 21c-5-6-7-9-7-12a7 7 0 0114 0c0 3-2 6-7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
+ box:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',days:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 7.500v.1',food:'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4',places:'M12 21c-5-6-7-9-7-12a7 7 0 0114 0c0 3-2 6-7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
  docs:'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',check:'M4 4h16v16H4zM8 12l3 3 5-6',phone:'M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',
  left:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',save:'M12 3v12M8 11l4 4 4-4M5 19h14',load:'M12 15V4M8 8l4-4 4 4M5 19h14',ok:'M5 12l5 5L19 7',list:'M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
@@ -209,8 +210,21 @@ const fmt=(t,o)=>new Intl.DateTimeFormat('nl-NL',{timeZone:'UTC',...o}).format(t
 const dated=t=>!!(t.from&&t.to),nDays=t=>dated(t)?Math.round((ms(t.to)-ms(t.from))/DAY)+1:t.n||3;
 function when(t){if(!dated(t))return t.when||'Nog geen datum';const a=ms(t.from),b=ms(t.to),f={day:'numeric',month:'long',year:'numeric'};if(a===b)return fmt(a,f);
  const sy=t.from.slice(0,4)===t.to.slice(0,4),sm=sy&&t.from.slice(5,7)===t.to.slice(5,7);return fmt(a,sm?{day:'numeric'}:sy?{day:'numeric',month:'long'}:f)+' t/m '+fmt(b,f)}
-function count(t){if(!dated(t))return'';const n=Math.round((ms(t.from)-today())/DAY);if(n>1)return`Nog ${n} dagen`;if(n===1)return'Morgen!';if(ms(t.to)<today())return'Geweest';return`Dag ${1-n} van ${nDays(t)}`}
-const past=t=>dated(t)&&ms(t.to)<today();
+/* begin en eind in ms; zonder precieze datum uit de tekst gehaald, zoals 'september 2026' of 'zomer 2027'. Zonder jaartal: onbekend */
+const MONTHS=['jan','feb','m(?:aart|rt)','apr','mei','jun','jul','aug','sep','okt','nov','dec'].map(m=>RegExp('\\b'+m,'g')),SEASONS=[[/lente|voorjaar/,2,4],[/zomer/,5,7],[/herfst|najaar/,8,10],[/winter/,11,13]];
+function span(t){
+ if(dated(t))return[ms(t.from),ms(t.to)];
+ const w=(t.when||'').toLowerCase(),y=(w.match(/\b20\d\d\b/g)||[]).map(Number);if(!y.length)return null;
+ const m=MONTHS.flatMap((x,n)=>[...w.matchAll(x)].map(a=>[a.index,n])).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);let y1=y[0],y2=y.at(-1),a,b;
+ if(m.length){a=m[0];b=m.at(-1);if(y.length===1&&b<a)y1--}
+ else{const q=SEASONS.find(q=>q[0].test(w));if(!q)return[Date.UTC(y2,11,31),Date.UTC(y2,11,31)];[,a,b]=q;if(y.length>1&&b>11)y2=y1}
+ return[Date.UTC(y1,a,1),Date.UTC(y2,b+1,0)];
+}
+function count(t){if(past(t))return'Geweest';if(!dated(t))return'';const n=Math.round((ms(t.from)-today())/DAY);if(n>1)return`Nog ${n} dagen`;if(n===1)return'Morgen!';return`Dag ${1-n} van ${nDays(t)}`}
+const past=t=>{const s=span(t);return!!s&&s[1]<today()},stored=t=>past(t)||!!t.arch;
+/* eerstvolgende eerst, zonder bekende datum achteraan; het archief begint met de laatste */
+const start=t=>span(t)?.[0]??Infinity,order=(a,b)=>start(a)===start(b)?0:start(a)-start(b);
+const coming=()=>data.trips.filter(t=>!stored(t)).sort(order),archive=()=>data.trips.filter(stored).sort((a,b)=>order(b,a));
 const dayName=(t,n,long)=>dated(t)?fmt(ms(t.from)+(n-1)*DAY,long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'}):'';
 
 /* ---------- kleuren ---------- */
@@ -233,16 +247,17 @@ const bar=t=>`<header class="bar"><button class="ico" data-do="menu" aria-label=
 let shown='';
 function draw(){
  const t=trip(),p=part(t),key=location.hash;paint();
- document.title=t?t.name:data.look.title;
+ document.title=t?t.name:route()[0]==='archief'?'Archief':data.look.title;
  const y=scrollY;
  $('#app').innerHTML=t?tripPage(t,p):home();
  if(shown===key)scrollTo(0,y);
  else{scrollTo(0,0);shown=key}
 }
-const block=t=>`<a class="trip" href="${url(t)}" style="--c:${t.color};--co:${on(t.color)}">${pic(t)}<div class="txt"><h2>${esc(t.name)}</h2><div class="sub"><span>${esc(when(t))}</span><b>${count(t)}</b></div></div></a>`;
+const block=t=>`<div class="cell"><a class="trip" href="${url(t)}" style="--c:${t.color};--co:${on(t.color)}">${pic(t)}<div class="txt"><h2>${esc(t.name)}</h2><div class="sub"><span>${esc(when(t))}</span><b>${count(t)}</b></div></div></a><button class="ico" data-do="delTrip" data-id="${esc(t.id)}" aria-label="${esc(t.name)} verwijderen">${ic('bin')}</button></div>`;
 function home(){
- const by=(a,b)=>(a.from||'9')<(b.from||'9')?-1:1,now=data.trips.filter(t=>!past(t)).sort(by),old=data.trips.filter(past).sort((a,b)=>-by(a,b));
- return bar()+`<main><div class="top"><h1>${esc(data.look.title)}</h1></div><div class="blocks">${now.map(block).join('')}<button class="add" data-do="newTrip"><span>${ic('plus')}</span>Vakantie toevoegen${data.trips.length?'':'<small>Bijvoorbeeld Londen, september 2026</small>'}</button></div>${old.length?`<h2 class="old">Geweest</h2><div class="blocks">${old.map(block).join('')}</div>`:''}</main>`;
+ const now=coming(),old=archive();
+ if(route()[0]==='archief')return bar()+`<main><a class="back" href="#/">${ic('left')}${esc(data.look.title)}</a><div class="top"><h1>Archief</h1></div>${old.length?`<div class="blocks">${old.map(block).join('')}</div>`:'<p class="none">Het archief is nog leeg. Een vakantie komt hier vanzelf te staan zodra hij voorbij is.</p>'}</main>`;
+ return bar()+`<main><div class="top"><h1>${esc(data.look.title)}</h1></div><div class="blocks">${now.map(block).join('')}<button class="add" data-do="newTrip"><span>${ic('plus')}</span>Vakantie toevoegen${data.trips.length?'':'<small>Bijvoorbeeld Londen, september 2027</small>'}</button></div>${old.length?`<a class="btn soft more" href="#/archief">${ic('box')}Archief (${old.length})</a>`:''}</main>`;
 }
 /* korte samenvatting onder de naam van een onderdeel */
 function sum(t,p){const n=p.items.length,c=(one,many)=>n?`${n} ${n===1?one:many}`:'Nog leeg';
@@ -251,7 +266,7 @@ function sum(t,p){const n=p.items.length,c=(one,many)=>n?`${n} ${n===1?one:many}
  return p.kind==='docs'?c('document','documenten'):p.kind==='places'?c('plek','plekken'):c('notitie','notities')}
 function tripPage(t,p){
  if(p)return bar(t)+`<main><a class="back" href="${url(t)}">${ic('left')}${esc(t.name)}</a>${SHOW[p.kind](t,p)}</main>`;
- return bar(t)+`<div class="head"><div class="in"><div class="txt"><h1>${esc(t.name)}</h1><p>${esc(when(t))}${count(t)?`<b>${count(t)}</b>`:''}</p><button class="btn soft" data-do="editTrip">${ic('pen')}Aanpassen</button></div>${pic(t)}</div></div>
+ return bar()+`<div class="head"><div class="in"><div class="txt"><h1>${esc(t.name)}</h1><p>${esc(when(t))}${count(t)?`<b>${count(t)}</b>`:''}</p></div><div class="acts"><button class="ico" data-do="editTrip" aria-label="${esc(t.name)} aanpassen" title="Aanpassen">${ic('pen')}</button><button class="ico" data-do="delTrip" data-id="${esc(t.id)}" aria-label="${esc(t.name)} verwijderen" title="Verwijderen">${ic('bin')}</button></div>${pic(t)}</div></div>
  <main><div class="tiles">${t.parts.map(q=>`<a class="tile" href="${url(t,q)}"><span class="art">${ic(q.icon)}</span><div class="txt"><h2>${esc(q.name)}</h2><small>${sum(t,q)}</small></div></a>`).join('')}<button class="add" data-do="parts"><span>${ic('plus')}</span>Onderdeel toevoegen</button></div></main>`;
 }
 const sec=(p,label=KIND[p.kind][2],act='add')=>`<div class="sec"><h2>${esc(p.name)}</h2>${act?`<button class="btn" data-do="${act}">${ic('plus')}${label}</button>`:''}</div>`;
@@ -304,7 +319,7 @@ function tripForm(t){
  sheet(t?'Vakantie aanpassen':'Vakantie toevoegen',
   fld('name','Waar gaan jullie heen?',v.name,'placeholder="Bijvoorbeeld Londen"')
   +`<div class="two">${fld('from','Van',v.from,'type="date"')}${fld('to','Tot en met',v.to,'type="date"')}</div>`
-  +fld('when','Nog geen precieze datum?',v.when,'placeholder="Bijvoorbeeld september 2026"','Schrijf dan hier ongeveer wanneer.')
+  +fld('when','Nog geen precieze datum?',v.when,'placeholder="Bijvoorbeeld september 2027"','Schrijf dan hier ongeveer wanneer, met het jaartal erbij.')
   +colors('color','Kleur',v.color,COLORS)
   +`<fieldset class="pics"><legend>Plaatje</legend><div class="opts">${Object.entries(SCENE).map(([k,[l]])=>`<label><input type="radio" name="scene" value="${k}"${k===v.scene?' checked':''}><span class="pic">${scene(k)}</span>${l}</label>`).join('')}</div></fieldset>`
   +`<label class="f"><span>Of een eigen foto</span><input type="file" name="photo" accept="image/*"></label>${v.photo?'<label class="tick"><input type="checkbox" name="nophoto">Eigen foto weghalen</label>':''}`,
@@ -318,7 +333,14 @@ function tripForm(t){
    const set={name:x.name,from:x.from,to:x.to,when:x.when,color:x.color,scene:x.scene||'stad',photo:photo||''};
    if(id)await change(()=>{const q=trip(id);if(q)Object.assign(q,set)},files);
    else{const n={id:uid(),n:3,...set,parts:newParts()};if(await change(()=>data.trips.push(n),files)){navigator.storage?.persist?.().catch(()=>{});location.hash=url(n)}}
-  },{focus:!t,ok:t?'Bewaren':'Vakantie toevoegen',del:t&&(()=>{location.hash='#/';remove(`${t.name} is verwijderd`,()=>{data.trips=data.trips.filter(q=>q.id!==id)})})});
+  },{focus:!t,ok:t?'Bewaren':'Vakantie toevoegen',del:t&&(()=>delTrip(id))});
+}
+function delTrip(id){
+ const t=trip(id),open=route()[0]===id,n=t.parts.reduce((a,p)=>a+p.items.length,0);
+ sheet(`${t.name} verwijderen?`,`<p>${n?`Alles wat in deze vakantie staat gaat ook weg, ook de documenten.`:'Er staat nog niets in deze vakantie.'}</p>`,async()=>{
+  if(open)location.hash=stored(t)?'#/archief':'#/';
+  await remove(`${t.name} is verwijderd`,()=>{data.trips=data.trips.filter(q=>q.id!==id)});
+ },{ok:'Verwijderen'});
 }
 function itemForm(p,i,day){
  const t=trip(),tid=t.id,pid=p.id,id=i?.id,v=i||{day:day||0},k=p.kind;
@@ -350,8 +372,8 @@ function partsForm(){
 function menu(){
  const t=trip(),p=part(t),l=data.look,g=$('#menu');
  g.innerHTML=`<div class="dh"><h2>Menu</h2><button class="ico" data-do="close" aria-label="Menu sluiten">${ic('x')}</button></div>
- <nav><a href="#/"${t?'':' aria-current="page"'}>${ic('home')}Home</a>${t?`<a href="${url(t)}"${p?'':' aria-current="page"'}>${ic('places')}${esc(t.name)}</a>`+t.parts.map(q=>`<a href="${url(t,q)}"${q===p?' aria-current="page"':''}>${ic(q.icon)}${esc(q.name)}</a>`).join(''):data.trips.filter(q=>!past(q)).map(q=>`<a href="${url(q)}">${ic('places')}${esc(q.name)}</a>`).join('')}</nav>
- ${t?`<section><h3>${esc(t.name)} aanpassen</h3><div class="gos"><button class="go" data-do="editTrip">${ic('pen')}Naam, datum, kleur en foto</button><button class="go" data-do="parts">${ic('list')}Onderdelen aanpassen</button></div></section>`:''}
+ <nav><a href="#/"${t||route()[0]==='archief'?'':' aria-current="page"'}>${ic('home')}Home</a>${t?`<a href="${url(t)}"${p?'':' aria-current="page"'}>${ic('places')}${esc(t.name)}</a>`+t.parts.map(q=>`<a href="${url(t,q)}"${q===p?' aria-current="page"':''}>${ic(q.icon)}${esc(q.name)}</a>`).join(''):coming().map(q=>`<a href="${url(q)}">${ic('places')}${esc(q.name)}</a>`).join('')}<a href="#/archief"${route()[0]==='archief'?' aria-current="page"':''}>${ic('box')}Archief</a></nav>
+ ${t?`<section><h3>${esc(t.name)} aanpassen</h3><div class="gos"><button class="go" data-do="editTrip">${ic('pen')}Naam, datum, kleur en foto</button><button class="go" data-do="parts">${ic('list')}Onderdelen aanpassen</button>${past(t)?'':`<button class="go" data-do="store">${ic('box')}${t.arch?'Terughalen uit archief':'Naar archief verplaatsen'}</button>`}<button class="go" data-do="delTrip" data-id="${esc(t.id)}">${ic('bin')}Vakantie verwijderen</button></div></section>`:''}
  <section id="look"><h3>Uiterlijk</h3>${t?'<p class="hint">De kleur van deze vakantie kies je hierboven. Dit geldt voor de hele planner.</p>':''}
  <fieldset><legend>Tekstgrootte</legend><div class="step"><button type="button" data-do="textSize" data-by="-5" aria-label="Kleinere letters" style="font-size:15px">A</button><output id="ts">${sized(l.size)}%</output><button type="button" data-do="textSize" data-by="5" aria-label="Grotere letters" style="font-size:24px">A</button></div></fieldset>
  ${colors('color',t?'Kleur van het hoofdscherm':'Hoofdkleur',l.color,COLORS)}${colors('back','Achtergrond',l.back,BACKS)}${radios('font','Lettertype',l.font,FONTS)}${radios('round','Hoeken',l.round,ROUND)}
@@ -374,7 +396,7 @@ async function backup(){try{
 const str=(v,n=300)=>typeof v==='string'?v.slice(0,n):'',ID=/^[\w-]{1,40}$/,num=v=>Number.isInteger(v)&&v>0&&v<400?v:0;
 function clean(t){
  if(!t||!ID.test(t.id)||!str(t.name))return null;const a=ISO.test(t.from)&&ISO.test(t.to)&&ms(t.to)>=ms(t.from)&&ms(t.to)-ms(t.from)<=180*DAY;
- return{id:t.id,name:str(t.name),n:Math.min(num(t.n)||3,180),from:a?t.from:'',to:a?t.to:'',when:str(t.when),color:HEX.test(t.color)?t.color:COLORS[0][1],scene:Object.hasOwn(SCENE,t.scene)?t.scene:'stad',photo:ID.test(t.photo||'')?t.photo:'',
+ return{id:t.id,name:str(t.name),n:Math.min(num(t.n)||3,180),from:a?t.from:'',to:a?t.to:'',when:str(t.when),arch:!!t.arch,color:HEX.test(t.color)?t.color:COLORS[0][1],scene:Object.hasOwn(SCENE,t.scene)?t.scene:'stad',photo:ID.test(t.photo||'')?t.photo:'',
   parts:(Array.isArray(t.parts)?t.parts:[]).filter(p=>p&&ID.test(p.id)&&Object.hasOwn(KIND,p.kind)).map(p=>({id:p.id,name:str(p.name,40)||KIND[p.kind][0],kind:p.kind,icon:Object.hasOwn(I,p.icon)?p.icon:KIND[p.kind][1],
    items:(Array.isArray(p.items)?p.items:[]).filter(i=>i&&ID.test(i.id)&&str(i.title)).map(i=>({id:i.id,title:str(i.title),text:str(i.text,5000),place:str(i.place),link:safe(str(i.link,2000)),phone:str(i.phone),day:num(i.day),time:/^\d\d:\d\d$/.test(i.time)?i.time:'',booked:!!i.booked,done:!!i.done,...(p.kind==='docs'?{file:ID.test(i.file||'')?i.file:'',fname:str(i.fname)||'document',type:str(i.type,100),size:Number(i.size)||0}:{})}))}))};
 }
@@ -401,6 +423,8 @@ async function addDocs(list,tid,pid){
 const DO={
  menu,close:b=>b.closest('dialog').close(),newTrip:()=>tripForm(),
  editTrip(){$('#menu').close();tripForm(trip())},parts(){$('#menu').close();partsForm()},
+ delTrip(b){$('#menu').close();delTrip(b.dataset.id)},
+ store(){const t=trip(),to=!t.arch;$('#menu').close();change(()=>{t.arch=to}).then(ok=>ok&&toast(to?`${t.name} staat in het archief.`:`${t.name} is terug uit het archief.`))},
  add:b=>itemForm(part(trip()),null,+b.dataset.day||0),
  edit(b){const p=trip().parts.find(p=>p.id===b.dataset.part);itemForm(p,p.items.find(i=>i.id===b.dataset.id))},
  addDocs(){const t=trip(),p=part(t);pick('',true,l=>addDocs(l,t.id,p.id))},
