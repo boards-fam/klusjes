@@ -35,37 +35,43 @@ svg{display:block}
 .bar .btn{min-height:44px;padding:8px 12px;background:none;color:inherit}
 .bar b{flex:1;text-align:right;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{max-width:1120px;margin:auto;padding:28px max(16px,env(safe-area-inset-left)) 96px}
-.top{margin-bottom:22px}.top h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:900}
+.top{margin-bottom:22px}.top h1{font-size:2rem;font-weight:900}
 .old{margin:40px 0 16px;font-size:1.4rem}
 .blocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
 .trip{display:flex;flex-direction:column;min-height:270px;border-radius:calc(var(--r)*1.4);overflow:hidden;background:var(--c);color:var(--co);text-decoration:none}
 .pic{position:relative;flex:1;min-height:150px;background:color-mix(in srgb,var(--c) 42%,#fff);overflow:hidden}
 .pic :is(svg,img){position:absolute;inset:0;width:100%;height:calc(100% + 1px);object-fit:cover}
 .trip .txt{padding:14px 18px 16px}
-.trip h2{font-size:1.75rem;font-weight:900}
+.trip h2{font-size:1.5rem;font-weight:900}
 .trip .sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:4px}
 .trip .sub b{font-weight:800}
 .add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:270px;padding:20px;border:3px dashed color-mix(in srgb,var(--ink) 45%,transparent);border-radius:calc(var(--r)*1.4);background:none;color:var(--ink);font-size:1.2rem;font-weight:800}
 .add span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--main);color:var(--on);font-size:1.5rem}
+.tiles .add{min-height:170px;padding:12px;gap:8px;font-size:1rem}.tiles .add span{width:48px;height:48px}
 .add small{font-size:1rem;font-weight:450}
 
 .head{background:var(--main);color:var(--on)}
 .head .in{max-width:1120px;margin:auto;display:grid;grid-template-columns:1fr minmax(0,420px);min-height:210px}
 .head .txt{align-self:center;padding:22px 16px}
-.head h1{font-size:clamp(2.2rem,7vw,4rem);font-weight:900}
+.head h1{font-size:2.2rem;font-weight:900}
 .head p{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px;font-size:1.1rem}.head .btn{margin-top:14px;margin-left:-4px;min-height:44px;padding:6px 14px}
-.tabs{position:sticky;top:calc(56px + max(0px,env(safe-area-inset-top) - 6px));z-index:4;background:var(--main);color:var(--on)}
-.tabs ul{max-width:1120px;margin:auto;padding:0 10px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.tabs li{flex:none}.tabs a{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 14px;border-radius:var(--r) var(--r) 0 0;font-weight:700;text-decoration:none;white-space:nowrap}
-.tabs [aria-current]{background:var(--bg);color:var(--ink)}
-.tabs a:focus-visible{outline-offset:-4px}
-@media(max-width:640px){.head .in{grid-template-columns:1fr}.head .pic{order:-1;min-height:190px}.head .txt{padding:16px}}
+/* onderdelen van een vakantie als blokken */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 7px),220px),1fr));gap:14px}
+.tile{display:flex;flex-direction:column;border-radius:calc(var(--r)*1.4);overflow:hidden;background:var(--main);color:var(--on);text-decoration:none}
+.tile .art{display:grid;place-items:center;height:104px;background:color-mix(in srgb,var(--main) 30%,#fff);color:color-mix(in srgb,var(--main) 65%,#14202b)}
+.tile .i{width:52px;height:52px;stroke-width:1.6}
+.tile .txt{padding:12px 14px 13px}.tile h2{font-size:1.25rem}.tile small{display:block;margin-top:3px;font-size:1rem}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-12px 0 8px -4px;padding-right:10px;font-weight:700;text-decoration:none}
+.step{display:flex;align-items:center;gap:10px}.step output{min-width:4em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.step button{width:56px;height:48px;padding:0;border:2px solid currentColor;border-radius:var(--r);background:none;font-weight:800}.step button:disabled{opacity:.35}
+@media(min-width:800px){.top h1{font-size:2.6rem}.head h1{font-size:3rem}}
+@media(max-width:640px){.head .in{grid-template-columns:1fr 38%;min-height:150px}.head .txt{padding:12px 16px}.head .btn{margin-top:10px}main{padding-top:20px}.tile .art{height:72px}.tile .i{width:40px;height:40px}.tile .txt{padding:9px 12px 10px}.tiles .add{min-height:130px}}
 .sec{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.sec h2{font-size:1.8rem}
+.sec h2{font-size:1.6rem}
 .none{padding:28px 20px;border:2px dashed var(--line);border-radius:var(--r);max-width:62ch}
 
 .day{display:grid;grid-template-columns:132px 1fr;gap:6px 20px;padding:18px 0;border-top:2px solid var(--line)}
-.day>h3{font-size:1.5rem;font-weight:900}.day>h3 small{display:block;margin-top:4px;font-size:1rem;font-weight:500}
+.day>h3{font-size:1.3rem;font-weight:900}.day>h3 small{display:block;margin-top:4px;font-size:1rem;font-weight:500}
 .day em{display:inline-block;margin-top:6px;padding:3px 10px 1px;border-radius:var(--r);background:var(--main);color:var(--on);font-size:.95rem;font-style:normal;font-weight:700}
 @media(max-width:640px){.day{grid-template-columns:1fr;gap:12px}.day>h3 small{display:inline;margin-left:8px}.day em{margin:0 0 0 8px;vertical-align:middle}}
 .list{display:grid;gap:10px}
@@ -150,7 +156,7 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString
 const I={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',pen:'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',bin:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
  days:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 7.500v.1',food:'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4',places:'M12 21c-5-6-7-9-7-12a7 7 0 0114 0c0 3-2 6-7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
  docs:'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',check:'M4 4h16v16H4zM8 12l3 3 5-6',phone:'M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',
- up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',save:'M12 3v12M8 11l4 4 4-4M5 19h14',load:'M12 15V4M8 8l4-4 4 4M5 19h14',ok:'M5 12l5 5L19 7',list:'M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1'};
+ left:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',save:'M12 3v12M8 11l4 4 4-4M5 19h14',load:'M12 15V4M8 8l4-4 4 4M5 19h14',ok:'M5 12l5 5L19 7',list:'M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 /* plaatjes in tinten van de gekozen kleur: d = donker, m = midden, w = wit */
 const d='fill="var(--c)"',m='fill="color-mix(in srgb,var(--c) 68%,#fff)"',w='fill="#fff"',sun='<circle cx="312" cy="52" r="26" fill="#fff"/>';
@@ -167,8 +173,10 @@ const scene=k=>`<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" 
 const COLORS=[['Blauw','#0b57a4'],['Petrol','#0f6b6b'],['Groen','#2f7d3b'],['Geel','#ffc400'],['Oranje','#f07a13'],['Rood','#c8322b'],['Roze','#e0568f'],['Paars','#6b46a8']];
 const BACKS=[['Mist','#e9f0f6'],['Wit','#ffffff'],['Mint','#dff1e6'],['Zand','#f3e8d2'],['Perzik','#fde3d6'],['Lila','#ebe4f6'],['Nacht','#14202b']];
 const FONTS={weg:['Strak','Overpass,"Segoe UI",sans-serif'],speels:['Speels','"Baloo 2","Trebuchet MS",sans-serif'],klassiek:['Klassiek','Georgia,"Times New Roman",serif']};
-const SIZES={klein:['Klein','93.75%'],normaal:['Normaal','106.25%'],groot:['Groot','125%']},ROUND={recht:['Recht','3px'],rond:['Rond','14px'],extra:['Extra rond','24px']};
-const LOOK={title:'Onze vakanties',color:'#0b57a4',back:'#e9f0f6',font:'weg',size:'normaal',round:'rond'};
+/* tekstgrootte in procenten; eerder waren het drie namen */
+const OLDSIZE={klein:80,normaal:90,groot:110},sized=v=>Math.min(150,Math.max(60,Number.isFinite(v)?v:OLDSIZE[v]||90));
+const ROUND={recht:['Recht','3px'],rond:['Rond','14px'],extra:['Extra rond','24px']};
+const LOOK={title:'Onze vakanties',color:'#0b57a4',back:'#e9f0f6',font:'weg',size:90,round:'rond'};
 /* soort onderdeel: [uitleg, icoon, tekst van de toevoegknop, tekst als het leeg is] */
 const KIND={days:['Dagplanning','days','Activiteit toevoegen',''],info:['Informatie','info','Informatie toevoegen','Zet hier bijvoorbeeld het adres van het hotel, het vluchtnummer, de boekingscode of noodnummers.'],
  places:['Plekken met adres, link en dag','places','Plek toevoegen','Bewaar hier plekken die je leuk lijken. Kies je er een dag bij, dan staat de plek ook in de dagplanning.'],
@@ -211,12 +219,12 @@ const DARK='#14202b',on=h=>1.05/(lum(h)+.05)>=(lum(h)+.05)/(lum(DARK)+.05)?'#fff
 const mix=(h,p)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-p)+255*p).toString(16).padStart(2,'0')).join('');
 function paint(){const l=data.look,t=trip(),c=t?t.color:l.color,card=lum(l.back)<.06?mix(l.back,.1):'#ffffff',s=document.documentElement.style;
  for(const[k,v]of Object.entries({main:c,on:on(c),bg:l.back,ink:on(l.back),card,cink:on(card),line:on(l.back)+(on(l.back)==='#fff'?'5':'40'),r:(ROUND[l.round]||ROUND.rond)[1],font:(FONTS[l.font]||FONTS.weg)[1]}))s.setProperty('--'+k,v);
- s.fontSize=(SIZES[l.size]||SIZES.normaal)[1];s.colorScheme=on(card)==='#fff'?'dark':'light';$('meta[name=theme-color]').content=c}
+ s.fontSize=sized(l.size)+'%';s.colorScheme=on(card)==='#fff'?'dark':'light';$('meta[name=theme-color]').content=c}
 
 /* ---------- schermen ---------- */
 const route=()=>location.hash.slice(2).split('/');
 const trip=(id=route()[0])=>data.trips.find(t=>t.id===id);
-const part=t=>t&&(t.parts.find(p=>p.id===route()[1])||t.parts[0]);
+const part=t=>t&&t.parts.find(p=>p.id===route()[1]);
 const url=(t,p)=>`#/${t.id}${p?'/'+p.id:''}`;
 const urls=new Map,asked=new Set;let blobs=new Map;
 function fileUrl(id){if(!id)return'';if(!urls.has(id)&&!asked.has(id)){asked.add(id);get('files',id).then(b=>{if(b){blobs.set(id,b);urls.set(id,URL.createObjectURL(b));draw()}}).catch(()=>{}).finally(()=>asked.delete(id))}return urls.get(id)||''}
@@ -226,21 +234,25 @@ let shown='';
 function draw(){
  const t=trip(),p=part(t),key=location.hash;paint();
  document.title=t?t.name:data.look.title;
- const x=$('.tabs ul')?.scrollLeft||0,y=scrollY;
+ const y=scrollY;
  $('#app').innerHTML=t?tripPage(t,p):home();
- if(x&&$('.tabs ul'))$('.tabs ul').scrollLeft=x;
  if(shown===key)scrollTo(0,y);
- else{const[a]=shown.slice(2).split('/'),head=$('.head');scrollTo(0,t&&a===t.id&&head?Math.min(y,head.offsetHeight):0);shown=key;const c=$('.tabs [aria-current]');if(c){const u=c.closest('ul');u.scrollLeft=Math.max(0,c.offsetLeft-u.offsetLeft-40)}}
+ else{scrollTo(0,0);shown=key}
 }
 const block=t=>`<a class="trip" href="${url(t)}" style="--c:${t.color};--co:${on(t.color)}">${pic(t)}<div class="txt"><h2>${esc(t.name)}</h2><div class="sub"><span>${esc(when(t))}</span><b>${count(t)}</b></div></div></a>`;
 function home(){
  const by=(a,b)=>(a.from||'9')<(b.from||'9')?-1:1,now=data.trips.filter(t=>!past(t)).sort(by),old=data.trips.filter(past).sort((a,b)=>-by(a,b));
  return bar()+`<main><div class="top"><h1>${esc(data.look.title)}</h1></div><div class="blocks">${now.map(block).join('')}<button class="add" data-do="newTrip"><span>${ic('plus')}</span>Vakantie toevoegen${data.trips.length?'':'<small>Bijvoorbeeld Londen, september 2026</small>'}</button></div>${old.length?`<h2 class="old">Geweest</h2><div class="blocks">${old.map(block).join('')}</div>`:''}</main>`;
 }
+/* korte samenvatting onder de naam van een onderdeel */
+function sum(t,p){const n=p.items.length,c=(one,many)=>n?`${n} ${n===1?one:many}`:'Nog leeg';
+ if(p.kind==='days')return`${nDays(t)} ${nDays(t)===1?'dag':'dagen'}`;
+ if(p.kind==='check')return n?`${p.items.filter(i=>i.done).length} van ${n} klaar`:'Nog leeg';
+ return p.kind==='docs'?c('document','documenten'):p.kind==='places'?c('plek','plekken'):c('notitie','notities')}
 function tripPage(t,p){
+ if(p)return bar(t)+`<main><a class="back" href="${url(t)}">${ic('left')}${esc(t.name)}</a>${SHOW[p.kind](t,p)}</main>`;
  return bar(t)+`<div class="head"><div class="in"><div class="txt"><h1>${esc(t.name)}</h1><p>${esc(when(t))}${count(t)?`<b>${count(t)}</b>`:''}</p><button class="btn soft" data-do="editTrip">${ic('pen')}Aanpassen</button></div>${pic(t)}</div></div>
- <nav class="tabs" aria-label="Onderdelen"><ul>${t.parts.map(q=>`<li><a href="${url(t,q)}"${q===p?' aria-current="page"':''}>${ic(q.icon)}${esc(q.name)}</a></li>`).join('')}</ul></nav>
- <main>${p?SHOW[p.kind](t,p):`<p class="none">Deze vakantie heeft nog geen onderdelen. Voeg ze toe via het menu linksboven, bij "Onderdelen aanpassen".</p>`}</main>`;
+ <main><div class="tiles">${t.parts.map(q=>`<a class="tile" href="${url(t,q)}"><span class="art">${ic(q.icon)}</span><div class="txt"><h2>${esc(q.name)}</h2><small>${sum(t,q)}</small></div></a>`).join('')}<button class="add" data-do="parts"><span>${ic('plus')}</span>Onderdeel toevoegen</button></div></main>`;
 }
 const sec=(p,label=KIND[p.kind][2],act='add')=>`<div class="sec"><h2>${esc(p.name)}</h2>${act?`<button class="btn" data-do="${act}">${ic('plus')}${label}</button>`:''}</div>`;
 const none=p=>`<p class="none">${KIND[p.kind][3]}</p>`;
@@ -257,7 +269,7 @@ const SHOW={
   const n=nDays(t),all=t.parts.flatMap(q=>q===p?q.items.map(i=>[q,i]):q.kind==='places'?q.items.filter(i=>i.day).map(i=>[q,i]):[]),
    li=a=>a.sort((a,b)=>(a[1].time||'99')<(b[1].time||'99')?-1:(a[1].time||'99')>(b[1].time||'99')?1:0).map(([q,i])=>item(q,i,{time:1,from:q!==p})).join(''),
    loose=all.filter(([,i])=>!i.day||i.day>n),now=dated(t)?Math.round((today()-ms(t.from))/DAY)+1:0;
-  return sec(p)+(dated(t)?'':`<p class="hint" style="margin-bottom:16px">Vul bij Aanpassen de begin- en einddatum in, dan krijgt elke dag vanzelf zijn datum.</p>`)
+  return sec(p)+(dated(t)?'':`<p class="hint" style="margin-bottom:16px">Vul de begin- en einddatum van de vakantie in, dan krijgt elke dag vanzelf zijn datum.</p>`)
    +(loose.length?`<section class="day"><h3>Nog geen dag</h3><ul class="list">${li(loose)}</ul></section>`:'')
    +Array.from({length:n},(_,k)=>k+1).map(k=>{const a=all.filter(([,i])=>i.day===k);return`<section class="day"><h3>Dag ${k}${dated(t)?`<small>${dayName(t,k,1)}</small>`:''}${k===now?'<em>Vandaag</em>':''}</h3><div class="list">${a.length?`<ul class="list">${li(a)}</ul>`:''}<button class="plus" data-do="add" data-day="${k}" aria-label="Toevoegen aan dag ${k}">${ic('plus')}Toevoegen</button></div></section>`}).join('')
    +(dated(t)?'':`<div class="day"><span></span><div class="end"><button class="btn soft" data-do="moreDays">${ic('plus')}Dag erbij</button>${n>1?'<button class="btn soft" data-do="lessDays">Laatste dag weg</button>':''}</div></div>`);
@@ -338,10 +350,11 @@ function partsForm(){
 function menu(){
  const t=trip(),p=part(t),l=data.look,g=$('#menu');
  g.innerHTML=`<div class="dh"><h2>Menu</h2><button class="ico" data-do="close" aria-label="Menu sluiten">${ic('x')}</button></div>
- <nav><a href="#/"${t?'':' aria-current="page"'}>${ic('home')}Home</a>${t?t.parts.map(q=>`<a href="${url(t,q)}"${q===p?' aria-current="page"':''}>${ic(q.icon)}${esc(q.name)}</a>`).join(''):data.trips.filter(q=>!past(q)).map(q=>`<a href="${url(q)}">${ic('places')}${esc(q.name)}</a>`).join('')}</nav>
+ <nav><a href="#/"${t?'':' aria-current="page"'}>${ic('home')}Home</a>${t?`<a href="${url(t)}"${p?'':' aria-current="page"'}>${ic('places')}${esc(t.name)}</a>`+t.parts.map(q=>`<a href="${url(t,q)}"${q===p?' aria-current="page"':''}>${ic(q.icon)}${esc(q.name)}</a>`).join(''):data.trips.filter(q=>!past(q)).map(q=>`<a href="${url(q)}">${ic('places')}${esc(q.name)}</a>`).join('')}</nav>
  ${t?`<section><h3>${esc(t.name)} aanpassen</h3><div class="gos"><button class="go" data-do="editTrip">${ic('pen')}Naam, datum, kleur en foto</button><button class="go" data-do="parts">${ic('list')}Onderdelen aanpassen</button></div></section>`:''}
  <section id="look"><h3>Uiterlijk</h3>${t?'<p class="hint">De kleur van deze vakantie kies je hierboven. Dit geldt voor de hele planner.</p>':''}
- ${colors('color',t?'Kleur van het hoofdscherm':'Hoofdkleur',l.color,COLORS)}${colors('back','Achtergrond',l.back,BACKS)}${radios('font','Lettertype',l.font,FONTS)}${radios('size','Tekstgrootte',l.size,SIZES)}${radios('round','Hoeken',l.round,ROUND)}
+ <fieldset><legend>Tekstgrootte</legend><div class="step"><button type="button" data-do="textSize" data-by="-5" aria-label="Kleinere letters" style="font-size:15px">A</button><output id="ts">${sized(l.size)}%</output><button type="button" data-do="textSize" data-by="5" aria-label="Grotere letters" style="font-size:24px">A</button></div></fieldset>
+ ${colors('color',t?'Kleur van het hoofdscherm':'Hoofdkleur',l.color,COLORS)}${colors('back','Achtergrond',l.back,BACKS)}${radios('font','Lettertype',l.font,FONTS)}${radios('round','Hoeken',l.round,ROUND)}
  ${fld('title','Titel van het hoofdscherm',l.title)}<button class="btn soft" data-do="reset">Standaard uiterlijk terugzetten</button></section>
  <section><h3>Reservekopie</h3><p class="hint">Alles staat alleen op dit apparaat. Met een reservekopie raak je niets kwijt en kun je alles ook op een ander apparaat zetten. Documenten gaan mee, dus bewaar het bestand op een veilige plek.</p><div class="gos"><button class="go" data-do="backup">${ic('save')}Reservekopie maken</button><button class="go" data-do="restore">${ic('load')}Reservekopie terugzetten</button></div></section>`;
  if(!g.open){g.showModal();g.scrollTop=0}
@@ -371,7 +384,7 @@ async function restore(file){
   for(const[id,f]of Object.entries(x.files||{}))if(ID.test(id))files.push([id,new Blob([Uint8Array.from(atob(f.b64),c=>c.charCodeAt(0))],{type:str(f.type,100)})])}
  catch{return toast('Dit is geen reservekopie van de vakantieplanner.')}
  const same=trips.filter(t=>trip(t.id)).length,go=async()=>{const ok=await change(()=>{const ids=new Set(trips.map(t=>t.id));data.trips=[...data.trips.filter(t=>!ids.has(t.id)),...trips];
-   const l=x.data.look||{};for(const[k,o]of[['font',FONTS],['size',SIZES],['round',ROUND]])if(Object.hasOwn(o,l[k]))data.look[k]=l[k];for(const k of['color','back'])if(HEX.test(l[k]))data.look[k]=l[k];if(str(l.title,60))data.look.title=str(l.title,60)},files);
+   const l=x.data.look||{};for(const[k,o]of[['font',FONTS],['round',ROUND]])if(Object.hasOwn(o,l[k]))data.look[k]=l[k];data.look.size=sized(l.size);for(const k of['color','back'])if(HEX.test(l[k]))data.look[k]=l[k];if(str(l.title,60))data.look.title=str(l.title,60)},files);
   if(ok)toast(trips.length===1?'1 vakantie is teruggezet.':`${trips.length} vakanties zijn teruggezet.`)};
  if(!same)return go();
  sheet('Reservekopie terugzetten',`<p>${same===1?'1 vakantie uit de kopie staat':same+' vakanties uit de kopie staan'} al op dit apparaat. Die ${same===1?'wordt':'worden'} vervangen door de versie uit de kopie. Andere vakanties blijven staan.</p>`,go,{ok:'Vervangen'});
@@ -393,6 +406,8 @@ const DO={
  addDocs(){const t=trip(),p=part(t);pick('',true,l=>addDocs(l,t.id,p.id))},
  look(b){const i=part(trip()).items.find(i=>i.id===b.dataset.id),u=fileUrl(i.file);if(!u)return toast('Dit bestand kan niet worden geopend.');const g=$('#view');g.innerHTML=`<div class="dh"><b>${esc(i.title)}</b><button class="ico" data-do="close" aria-label="Sluiten">${ic('x')}</button></div><img src="${u}" alt="${esc(i.title)}">`;g.showModal()},
  share(b){const i=part(trip()).items.find(i=>i.id===b.dataset.id),x=blobs.get(i.file);if(!x)return toast('Dit bestand kan niet worden geopend.');const f=new File([x],i.fname,{type:x.type});if(navigator.canShare?.({files:[f]}))navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')give(x,i.fname)});else give(x,i.fname)},
+ /* het menu groeit mee; schuif het zo dat de knop onder je vinger blijft */
+ textSize(b){const y=b.getBoundingClientRect().top,g=$('#menu'),v=data.look.size=sized(sized(data.look.size)+Number(b.dataset.by));draw();$('#ts').textContent=v+'%';for(const q of $$('.step button',g))q.disabled=sized(v+Number(q.dataset.by))===v;g.scrollTop+=b.getBoundingClientRect().top-y;clearTimeout(lt);lt=setTimeout(()=>change(()=>{}),250)},
  moreDays(){const t=trip();change(()=>{t.n=Math.min(180,nDays(t)+1)})},lessDays(){const t=trip();change(()=>{t.n=Math.max(1,nDays(t)-1)})},
  async reset(){const old={...data.look};$('#menu').close();clearTimeout(lt);if(await change(()=>{data.look={...LOOK,title:old.title}}))toast('Het standaard uiterlijk staat weer aan.',()=>change(()=>{data.look=old}))},
  backup(){$('#menu').close();backup()},restore(){$('#menu').close();pick('.json,application/json',false,([f])=>restore(f))}
