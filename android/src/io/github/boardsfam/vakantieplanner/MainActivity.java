@@ -8,7 +8,6 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -36,7 +35,8 @@ import java.util.UUID;
 public class MainActivity extends Activity {
     private static final String HOST = "boards-fam.github.io", PATH = "/klusjes/vakantie/", START = "https://" + HOST + PATH;
     private static final int PICK = 1, SAVE = 2;
-    private static long gone = -10000;
+    /** hoe vaak het weergavedeel stopte zonder dat de planner in beeld kwam */
+    private static int gone;
     private WebView web;
     private ValueCallback<Uri[]> picking;
     private File saving;
@@ -67,12 +67,11 @@ public class MainActivity extends Activity {
                 setContentView(new View(MainActivity.this));
                 web.destroy();
                 web = null;
-                long now = SystemClock.elapsedRealtime();
-                if (now - gone < 10000) finish(); else recreate();
-                gone = now;
+                if (++gone < 3) recreate();
+                else { gone = 0; say("De planner kan niet worden getoond. Werk 'Android System WebView' en Chrome bij in de Play Store."); finish(); }
                 return true;
             }
-            @Override public void onPageFinished(WebView v, String url) { if (ours(Uri.parse(url))) v.evaluateJavascript(script, null); }
+            @Override public void onPageFinished(WebView v, String url) { if (ours(Uri.parse(url))) { gone = 0; v.evaluateJavascript(script, null); } }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(null, asset("offline.html"), "text/html", "utf-8", null);
             }
