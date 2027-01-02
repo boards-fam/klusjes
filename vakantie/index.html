@@ -203,7 +203,7 @@ button.chip{padding:0;border:0}.parts li{grid-template-columns:40px 1fr 36px 36p
 <script>
 'use strict';
 /* bij elke nieuwe versie ophogen, samen met NAME in sw.js */
-const VERSION=13;
+const VERSION=14;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('');
@@ -388,13 +388,13 @@ function sum(t,p){const n=p.items.length,c=(one,many)=>n?`${n} ${n===1?one:many}
  if(p.kind==='days')return`${nDays(t)} ${nDays(t)===1?'dag':'dagen'}`;
  if(p.kind==='check')return n?`${p.items.filter(i=>i.done).length} van ${n} klaar`:'Nog leeg';
  return p.kind==='docs'?c('document','documenten'):p.kind==='places'?c('plek','plekken'):c('gegeven','gegevens')}
-/* een onderdeel mag een eigen kleur hebben; anders telt die van de vakantie */
-const own=(t,p)=>{const c=p.color||t.color,card=cardOf(backOf(data.look));return` style="--c:${c};--co:${on(c)};--tint:${blend(card,c,.13)};--acc:${readable(c,card)}"`};
+/* eerst de eigen kleur van het onderdeel, dan die van de blokken, dan die van de vakantie */
+const own=(t,p)=>{const c=p.color||t.tcolor||t.color,card=cardOf(backOf(data.look));return` style="--c:${c};--co:${on(c)};--tint:${blend(card,c,.13)};--acc:${readable(c,card)}"`};
 function tripPage(t,p){
  if(p)return bar(t)+`<main><a class="back" href="${url(t)}">${ic('left')}${esc(t.name)}</a>${SHOW[p.kind](t,p)}</main>`;
  return bar()+`<main><div class="head">${pic(t)}<div class="txt"><h1>${esc(t.name)}</h1><p>${esc(when(t))}${count(t)?`<span class="pill">${count(t)}</span>`:''}</p></div><div class="acts"><button class="ico" data-do="editTrip" aria-label="${esc(t.name)} aanpassen" title="Aanpassen">${ic('pen')}</button><button class="ico" data-do="delTrip" data-id="${esc(t.id)}" aria-label="${esc(t.name)} verwijderen" title="Verwijderen">${ic('bin')}</button></div></div>
- <div class="tiles s-${data.look.tiles} k-${data.look.tcols}">${t.parts.map(q=>`<a class="tile" href="${url(t,q)}"${own(t,q)}><span class="chip">${ic(q.icon)}</span><div><h2>${esc(q.name)}</h2><small>${sum(t,q)}</small></div></a>`).join('')}<button class="add" data-do="parts"><span>${ic('plus')}</span>Onderdeel toevoegen</button></div>
- <div class="acts2"><button class="btn soft" data-do="pdf">${ic('docs')}Pdf maken en delen</button><button class="btn soft" data-do="parts">${ic('list')}Onderdelen aanpassen</button><button class="btn soft" data-do="copyTrip">${ic('copy')}Vakantie kopiëren</button>${past(t)?'':`<button class="btn soft" data-do="store">${ic('box')}${t.arch?'Terughalen uit archief':'Naar archief'}</button>`}</div></main>`;
+ <div class="tiles s-${t.tiles||data.look.tiles} k-${data.look.tcols}">${t.parts.map(q=>`<a class="tile" href="${url(t,q)}"${own(t,q)}><span class="chip">${ic(q.icon)}</span><div><h2>${esc(q.name)}</h2><small>${sum(t,q)}</small></div></a>`).join('')}<button class="add" data-do="parts"><span>${ic('plus')}</span>Onderdeel toevoegen</button></div>
+ <div class="acts2"><button class="btn soft" data-do="tileColor">${ic('x-palette')}Blokken kleuren</button><button class="btn soft" data-do="pdf">${ic('docs')}Pdf maken en delen</button><button class="btn soft" data-do="parts">${ic('list')}Onderdelen aanpassen</button><button class="btn soft" data-do="copyTrip">${ic('copy')}Vakantie kopiëren</button>${past(t)?'':`<button class="btn soft" data-do="store">${ic('box')}${t.arch?'Terughalen uit archief':'Naar archief'}</button>`}</div></main>`;
 }
 const sec=(p,label=KIND[p.kind][2],act='add')=>`<div class="sec"><h2>${esc(p.name)}</h2>${act?`<button class="btn fab" data-do="${act}">${ic('plus')}${label}</button>`:''}</div>`;
 const none=p=>`<p class="none">${KIND[p.kind][3]}</p>`;
@@ -530,16 +530,28 @@ function itemForm(p,i,day,cat='overig'){
 const iconPicker=v=>`<fieldset class="ip"><legend>Icoon</legend><input type="search" data-find aria-label="Zoek een icoon" placeholder="Zoek, bijvoorbeeld strand" autocomplete="off"><div class="scr">${ICONS.map(([g,l])=>`<div data-g="${g.toLowerCase()}"><h3>${g}</h3><div class="opts icons">${l.map(([k,w])=>`<label data-w="${w}" title="${w.split(' ')[0]}"><input type="radio" name="icon" value="${k}" aria-label="${w.split(' ')[0]}"${k===v?' checked':''}><span class="w">${ic(k)}</span></label>`).join('')}</div></div>`).join('')}<p class="hint" hidden>Geen icoon gevonden. Probeer een ander woord.</p></div></fieldset>`;
 function findIcon(el){const q=el.value.trim().toLowerCase(),box=el.closest('.ip');let any=false;for(const g of $$('[data-g]',box)){const all=g.dataset.g.includes(q);let n=0;for(const a of $$('[data-w]',g)){a.hidden=!(all||a.dataset.w.includes(q));if(!a.hidden)n++}g.hidden=!n;any||=!!n}$('.hint',box).hidden=any}
 function partForm(tid,pid){
- const t=trip(tid),p=t.parts.find(p=>p.id===pid),c=p.color||t.color;
+ const t=trip(tid),p=t.parts.find(p=>p.id===pid),c=p.color||t.tcolor||t.color;
  sheet('Onderdeel aanpassen',fld('name','Naam',p.name)
   +iconPicker(p.icon)
-  +`<label class="tick"><input type="checkbox" name="same"${p.color?'':' checked'}>Kleur van de vakantie gebruiken</label>`+colors('color','Eigen kleur',c,COLORS),
+  +`<label class="tick"><input type="checkbox" name="same"${p.color?'':' checked'}>Dezelfde kleur als de andere blokken</label>`+colors('color','Eigen kleur',c,COLORS),
   async x=>{if(!x.name)return'Vul een naam in.';await change(()=>{const q=trip(tid)?.parts.find(q=>q.id===pid);if(q)Object.assign(q,{name:x.name.slice(0,40),icon:x.icon||q.icon,color:x.same?'':x.color})});setTimeout(partsForm)});
  $('#form [name=color]').addEventListener('input',()=>{$('#form [name=same]').checked=false});
  $('#form [data-find]').oninput=e=>findIcon(e.target);
  /* Enter in het zoekveld hoort niet meteen te bewaren */
  $('#form [data-find]').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
  const at=$('#form .ip :checked'),box=$('#form .scr');if(at)box.scrollTop=at.closest('label').offsetTop-60;
+}
+/* kleur en stijl van de blokken, alleen voor deze vakantie */
+function tileForm(){
+ const t=trip(),id=t.id,some=t.parts.some(p=>p.color);
+ sheet('Blokken kleuren',`<p class="hint">Dit geldt alleen voor ${esc(t.name)}.</p>`+radios('tiles','Stijl',t.tiles||data.look.tiles,{kleur:['Volle kleur'],rustig:['Rustig']})
+  +colors('tcolor','Kleur van de blokken',t.tcolor||t.color,COLORS)
+  +`<label class="tick"><input type="checkbox" name="same"${t.tcolor?'':' checked'}>Kleur van de vakantie gebruiken</label>`
+  +(some?'<label class="tick"><input type="checkbox" name="all">Ook blokken met een eigen kleur aanpassen</label>':'')
+  +'<p class="hint">Eén blok een andere kleur geven? Dat kan bij "Onderdelen aanpassen", door op het icoon te tikken.</p>',
+  async x=>{await change(()=>{const q=trip(id);if(!q)return;q.tiles=x.tiles;q.tcolor=x.same?'':x.tcolor;if(x.all)for(const p of q.parts)p.color=''})});
+ /* wie een kleur kiest, wil die ook echt op de blokken zien */
+ $('#form [name=tcolor]').addEventListener('input',()=>{$('#form [name=same]').checked=false;$('#form [name=tiles][value=kleur]').checked=true});
 }
 function partsForm(){
  const t=trip(),id=t.id,g=$('#form');
@@ -606,7 +618,7 @@ const str=(v,n=300)=>typeof v==='string'?v.slice(0,n):'',ID=/^[\w-]{1,40}$/,num=
 const cleanFile=i=>({file:ID.test(i.file||'')?i.file:'',fname:str(i.fname)||'document',type:str(i.type,100),size:Number(i.size)||0});
 function clean(t){
  if(!t||!ID.test(t.id)||!str(t.name))return null;const a=ISO.test(t.from)&&ISO.test(t.to)&&ms(t.to)>=ms(t.from)&&ms(t.to)-ms(t.from)<=180*DAY;
- return{id:t.id,name:str(t.name),n:Math.min(num(t.n)||3,180),from:a?t.from:'',to:a?t.to:'',when:str(t.when),arch:!!t.arch,color:HEX.test(t.color)?t.color:COLORS[0][1],scene:Object.hasOwn(SCENE,t.scene)?t.scene:'stad',photo:ID.test(t.photo||'')?t.photo:'',
+ return{id:t.id,name:str(t.name),n:Math.min(num(t.n)||3,180),from:a?t.from:'',to:a?t.to:'',when:str(t.when),arch:!!t.arch,color:HEX.test(t.color)?t.color:COLORS[0][1],scene:Object.hasOwn(SCENE,t.scene)?t.scene:'stad',photo:ID.test(t.photo||'')?t.photo:'',tiles:Object.hasOwn(PICK.tiles,t.tiles)?t.tiles:'',tcolor:HEX.test(t.tcolor||'')?t.tcolor:'',
   parts:(Array.isArray(t.parts)?t.parts:[]).filter(p=>p&&ID.test(p.id)&&Object.hasOwn(KIND,p.kind)).map(p=>({id:p.id,name:str(p.name,40)||KIND[p.kind][0],kind:p.kind,icon:Object.hasOwn(I,p.icon)?p.icon:KIND[p.kind][1],color:HEX.test(p.color||'')?p.color:'',...(typeof p.cats==='boolean'?{cats:p.cats}:{}),
    items:(Array.isArray(p.items)?p.items:[]).filter(i=>i&&ID.test(i.id)&&str(i.title)).map(i=>({id:i.id,title:str(i.title),text:str(i.text,5000),place:str(i.place),link:safe(str(i.link,2000)),phone:str(i.phone),day:num(i.day),time:/^\d\d:\d\d$/.test(i.time)?i.time:'',booked:!!i.booked,done:!!i.done,...(p.kind==='docs'?cleanFile(i):{}),...(p.kind==='days'||p.kind==='places'?{tix:(Array.isArray(i.tix)?i.tix:[]).filter(f=>ID.test(f||''))}:{}),...(p.kind==='info'?{cat:Object.hasOwn(CATS,i.cat)?i.cat:'overig',files:(Array.isArray(i.files)?i.files:[]).filter(f=>f&&ID.test(f.file||'')).map(cleanFile)}:{})}))}))};
 }
@@ -679,7 +691,7 @@ function pdfForm(b){
 /* ---------- knoppen ---------- */
 const DO={
  menu,close:b=>b.closest('dialog').close(),newTrip:()=>tripForm(),
- editTrip:b=>tripForm(trip(b.dataset.id)),parts:partsForm,
+ editTrip:b=>tripForm(trip(b.dataset.id)),parts:partsForm,tileColor:tileForm,
  delTrip:b=>delTrip(b.dataset.id),
  store(){const t=trip(),to=!t.arch;change(()=>{t.arch=to}).then(ok=>ok&&toast(to?`${t.name} staat in het archief.`:`${t.name} is terug uit het archief.`))},
  add:b=>itemForm(part(trip()),null,+b.dataset.day||0,b.dataset.cat),
