@@ -8,9 +8,11 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -34,6 +36,7 @@ import java.util.UUID;
 public class MainActivity extends Activity {
     private static final String HOST = "boards-fam.github.io", PATH = "/klusjes/vakantie/", START = "https://" + HOST + PATH;
     private static final int PICK = 1, SAVE = 2;
+    private static long gone = -10000;
     private WebView web;
     private ValueCallback<Uri[]> picking;
     private File saving;
@@ -56,6 +59,17 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if (ours(r.getUrl())) return false;
                 outside(r.getUrl());
+                return true;
+            }
+            /** Android kan het weergavedeel stoppen, bijvoorbeeld bij te weinig geheugen: dan de planner opnieuw openen in plaats van af te sluiten. */
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                if (v != web) return true;
+                setContentView(new View(MainActivity.this));
+                web.destroy();
+                web = null;
+                long now = SystemClock.elapsedRealtime();
+                if (now - gone < 10000) finish(); else recreate();
+                gone = now;
                 return true;
             }
             @Override public void onPageFinished(WebView v, String url) { if (ours(Uri.parse(url))) v.evaluateJavascript(script, null); }
@@ -127,14 +141,15 @@ public class MainActivity extends Activity {
 
     /** Terug: eerst een open venster sluiten, dan een scherm terug, en vanaf het hoofdscherm de app uit. */
     @Override public void onBackPressed() {
+        if (web == null) { finish(); return; }
         web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return 1}return location.hash.length>2?2:0})()", r -> {
             if ("1".equals(r)) return;
-            if ("2".equals(r) && web.canGoBack()) web.goBack(); else moveTaskToBack(true);
+            if ("2".equals(r) && web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true);
         });
     }
 
-    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); web.evaluateJavascript("window.__balk&&__balk()", null); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (web != null) web.evaluateJavascript("window.__balk&&__balk()", null); }
+    @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
 
     private String asset(String name) {
         try (InputStream in = getAssets().open(name)) {
@@ -199,7 +214,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 getWindow().setStatusBarColor(c);
                 getWindow().setNavigationBarColor(c);
-                web.setBackgroundColor(c);
+                if (web != null) web.setBackgroundColor(c);
                 int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                 getWindow().getDecorView().setSystemUiVisibility(Color.luminance(c) > 0.18 ? light : 0);
             });
