@@ -12,6 +12,7 @@
  /* of een reservekopie echt is opgeslagen, meldt Android zelf */
  const page=window.toast;window.toast=(m,undo)=>m==='De reservekopie is gemaakt.'?undefined:page(m,undo);
  window.give=(blob,name)=>{send(blob,name,'save')};
+ window.openFile=(blob,name)=>{send(blob,name,'open')};
  navigator.canShare=d=>!!d?.files?.length;
  navigator.share=d=>send(d.files[0],d.files[0].name,'share');
  addEventListener('click',e=>{

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+ <color name="donkerblauw">#14305c</color>
+ <color name="blauw">#0b57a4</color>
+ <color name="groen">#2f7d3b</color>
+ <color name="rood">#c8322b</color>
+ <color name="paars">#6b46a8</color>
+ <string-array name="iconen"><item>standaard</item><item>koffer_donkerblauw</item><item>koffer_blauw</item><item>koffer_groen</item><item>koffer_rood</item><item>koffer_paars</item><item>vliegtuig_donkerblauw</item><item>vliegtuig_blauw</item><item>vliegtuig_groen</item><item>vliegtuig_rood</item><item>vliegtuig_paars</item><item>palm_donkerblauw</item><item>palm_blauw</item><item>palm_groen</item><item>palm_rood</item><item>palm_paars</item><item>tent_donkerblauw</item><item>tent_blauw</item><item>tent_groen</item><item>tent_rood</item><item>tent_paars</item><item>berg_donkerblauw</item><item>berg_blauw</item><item>berg_groen</item><item>berg_rood</item><item>berg_paars</item><item>kompas_donkerblauw</item><item>kompas_blauw</item><item>kompas_groen</item><item>kompas_rood</item><item>kompas_paars</item></string-array>
+</resources>

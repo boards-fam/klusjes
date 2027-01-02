@@ -1,15 +1,26 @@
 package io.github.boardsfam.vakantieplanner;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.CalendarContract;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -30,22 +41,25 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.json.JSONObject;
 
 /** Toont de online vakantieplanner; die bewaart zichzelf voor gebruik zonder internet. */
 public class MainActivity extends Activity {
     private static final String HOST = "boards-fam.github.io", PATH = "/klusjes/vakantie/", START = "https://" + HOST + PATH;
-    private static final int PICK = 1, SAVE = 2;
+    private static final int PICK = 1, SAVE = 2, ASK = 3;
     /** hoe vaak het weergavedeel stopte zonder dat de planner in beeld kwam */
     private static int gone;
     private WebView web;
     private ValueCallback<Uri[]> picking;
     private File saving;
-    private String script;
+    private String script, shared;
+    private boolean loaded;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         wipe(Files.dir(this));
         script = asset("app.js");
+        if (state == null) take(getIntent());
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.back));
         setContentView(web);
@@ -71,7 +85,7 @@ public class MainActivity extends Activity {
                 else { gone = 0; say("De planner kan niet worden getoond. Werk 'Android System WebView' en Chrome bij in de Play Store."); finish(); }
                 return true;
             }
-            @Override public void onPageFinished(WebView v, String url) { if (ours(Uri.parse(url))) { gone = 0; v.evaluateJavascript(script, null); } }
+            @Override public void onPageFinished(WebView v, String url) { if (ours(Uri.parse(url))) { gone = 0; loaded = true; v.evaluateJavascript(script, null); deliver(); } }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(null, asset("offline.html"), "text/html", "utf-8", null);
             }
@@ -80,6 +94,28 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> done, FileChooserParams p) { return choose(done, p); }
         });
         web.loadUrl(START);
+    }
+
+    /** Een plek die vanuit Google Maps is gedeeld, doorgeven zodra de planner er staat. */
+    private void take(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String text = i.getStringExtra(Intent.EXTRA_TEXT), name = i.getStringExtra(Intent.EXTRA_SUBJECT);
+        if (text == null) return;
+        boolean bare = text.trim().startsWith("http");
+        shared = bare && name != null ? name + "\n" + text : text;
+        if (shared.length() > 4000) shared = shared.substring(0, 4000);
+    }
+
+    private void deliver() {
+        if (shared == null || !loaded || web == null) return;
+        web.evaluateJavascript("window.__share&&__share(" + JSONObject.quote(shared) + ")", null);
+        shared = null;
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); take(i); deliver(); }
+
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == ASK && r.length > 0 && r[0] != PackageManager.PERMISSION_GRANTED) say("Meldingen staan uit. Zet ze aan bij de instellingen van je telefoon, onder Apps en Vakanties.");
     }
 
     static boolean ours(Uri u) { return "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith(PATH); }
@@ -141,7 +177,7 @@ public class MainActivity extends Activity {
     /** Terug: eerst een open venster sluiten, dan een scherm terug, en vanaf het hoofdscherm de app uit. */
     @Override public void onBackPressed() {
         if (web == null) { finish(); return; }
-        web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return 1}return location.hash.length>2?2:0})()", r -> {
+        web.evaluateJavascript("(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d&&d.id==='lock')return 0;if(d){d.close();return 1}return location.hash.length>2?2:0})()", r -> {
             if ("1".equals(r)) return;
             if ("2".equals(r) && web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true);
         });
@@ -204,6 +240,59 @@ public class MainActivity extends Activity {
                 } else open(new Intent(Intent.ACTION_VIEW).setDataAndType(u, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Er is geen app die dit bestand kan openen. Installeer bijvoorbeeld een pdf-lezer.");
             });
             return true;
+        }
+
+        @JavascriptInterface public void plan(String json) { Notify.plan(getApplicationContext(), json); }
+
+        @JavascriptInterface public void askNotify() {
+            runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, ASK); });
+        }
+
+        /** Met een pincode geen voorbeeld van het scherm bij de recente apps. */
+        @JavascriptInterface public void secure(boolean on) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!on);
+                else if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            });
+        }
+
+        /** Eerst het nieuwe icoon aan, dan pas de andere uit: er is altijd een ingang. */
+        @JavascriptInterface public void icon(String name) {
+            String[] all = getResources().getStringArray(R.array.iconen);
+            if (!java.util.Arrays.asList(all).contains(name)) return;
+            runOnUiThread(() -> {
+                PackageManager m = getPackageManager();
+                m.setComponentEnabledSetting(alias(name), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+                for (String n : all) if (!n.equals(name)) m.setComponentEnabledSetting(alias(n), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            });
+        }
+
+        private ComponentName alias(String n) { return new ComponentName(getPackageName(), "io.github.boardsfam.vakantieplanner.Icoon_" + n); }
+
+        @JavascriptInterface public void shortcut(String name, String png) {
+            try {
+                byte[] b = Base64.decode(png, Base64.DEFAULT);
+                Bitmap p = BitmapFactory.decodeByteArray(b, 0, b.length);
+                ShortcutManager m = getSystemService(ShortcutManager.class);
+                if (p == null || !m.isRequestPinShortcutSupported()) throw new Exception();
+                m.requestPinShortcut(new ShortcutInfo.Builder(MainActivity.this, UUID.randomUUID().toString()).setShortLabel(name.trim().isEmpty() ? "Vakanties" : name).setIcon(Icon.createWithAdaptiveBitmap(p))
+                    .setIntent(new Intent(Intent.ACTION_VIEW, null, MainActivity.this, MainActivity.class)).build(), null);
+            } catch (Exception e) { runOnUiThread(() -> say("Een snelkoppeling maken is niet gelukt.")); }
+        }
+
+        /** Begin en eind zijn hele dagen in UTC, zoals de agenda het wil. */
+        @JavascriptInterface public void event(String title, double begin, double end, String place) {
+            Intent i = new Intent(Intent.ACTION_INSERT).setDataAndType(CalendarContract.Events.CONTENT_URI, "vnd.android.cursor.dir/event").putExtra(CalendarContract.Events.TITLE, title).putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, (long) begin).putExtra(CalendarContract.EXTRA_EVENT_END_TIME, (long) end);
+            if (!place.isEmpty()) i.putExtra(CalendarContract.Events.EVENT_LOCATION, place);
+            runOnUiThread(() -> open(i, "Er is geen agenda-app gevonden."));
+        }
+
+        @JavascriptInterface public void resolve(String id, String link) {
+            new Thread(() -> {
+                String to = Maps.follow(link);
+                runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__resolved&&__resolved(" + JSONObject.quote(id) + "," + JSONObject.quote(to) + ")", null); });
+            }).start();
         }
 
         /** Statusbalk en navigatiebalk in de kleur van de planner. */
