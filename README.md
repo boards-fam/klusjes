@@ -12,6 +12,8 @@ In de map `vakantie` staat een losse vakantieplanner (`/klusjes/vakantie/`): per
 
 ### Android-app
 
+Elke nieuwe versie krijgt een hoger nummer: `VERSION` in `vakantie/index.html` en `NAME` in `vakantie/sw.js` zijn altijd gelijk. Het nummer staat onderaan bij Instellingen.
+
 De pdf-export gebruikt jsPDF (MIT) en Noto Sans (SIL Open Font License), zie `vakantie/pdf`. Een deel van de iconen komt uit Lucide (ISC).
 
 De map `android` bevat een kleine app om de online vakantieplanner heen. `android/build.sh` bouwt de apk. De ondertekensleutel staat niet in deze repository; zonder die sleutel kan een nieuwe apk niet over een oude heen worden gezet.

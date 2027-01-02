@@ -186,6 +186,7 @@ button.chip{padding:0;border:0}.parts li{grid-template-columns:40px 1fr 36px 36p
 /* schuift binnen het formulier */
 .scr{position:relative;max-height:250px;overflow-y:auto;margin-top:8px;padding:3px 8px 8px 3px;overscroll-behavior:contain}.scr h3{margin:12px 0 6px;font-size:1rem;color:var(--dim)}.scr>div:first-child h3{margin-top:4px}
 .icons{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+.ver{color:var(--bdim)}
 .done2{padding:18px 20px 20px;display:grid;gap:14px;width:min(440px,calc(100vw - 20px))}.done2 .btn{flex:1}#view .done2 .dh{padding:0}
 </style>
 </head>
@@ -198,6 +199,8 @@ button.chip{padding:0;border:0}.parts li{grid-template-columns:40px 1fr 36px 36p
 <input type="file" id="pick" hidden>
 <script>
 'use strict';
+/* bij elke nieuwe versie ophogen, samen met NAME in sw.js */
+const VERSION=10;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('');
@@ -512,7 +515,7 @@ function settings(){
  +set('cats','shield','Rubrieken bij Belangrijk',Object.keys(CATS).map(k=>`<label class="f"><span>${CATS[k][0]}</span><input data-cat-name="${k}" value="${esc(l.cats?.[k]||'')}" placeholder="${CATS[k][0]}" maxlength="60" autocomplete="off"></label>`).join('')+'<p class="hint">Vul een eigen naam in. Laat leeg voor de gewone naam.</p>')
  +set('route','places','Route in Google Maps',`${R('route','Vervoer')}`)
  +set('copy','save','Reservekopie',`<p class="hint">Alles staat alleen op dit apparaat. Met een reservekopie raak je niets kwijt en kun je alles ook op een ander apparaat zetten. Documenten gaan mee, dus bewaar het bestand op een veilige plek.</p><button class="btn soft" data-do="backup">${ic('save')}Reservekopie maken</button><button class="btn soft" data-do="restore">${ic('load')}Reservekopie terugzetten</button>`)
- +`<div><button class="btn soft" data-do="reset">Standaard uiterlijk terugzetten</button></div></div></main>`;
+ +`<div><button class="btn soft" data-do="reset">Standaard uiterlijk terugzetten</button></div><p class="ver">Vakantieplanner versie ${VERSION}</p></div></main>`;
 }
 /* het scherm opnieuw opbouwen zonder naar boven te springen */
 function redoSets(){if(!inSets())return;const y=scrollY;$('#app').innerHTML=settings();scrollTo(0,y)}
