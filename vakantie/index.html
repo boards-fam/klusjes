@@ -91,7 +91,7 @@ main{max-width:960px;margin:auto;padding:10px max(16px,env(safe-area-inset-left)
 .tick2 input:checked::after{content:"";position:absolute;left:6.500px;top:2.500px;width:5px;height:10px;border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .done .tt{text-decoration:line-through;color:var(--dim);font-weight:500}
 .att{position:relative;z-index:1;display:flex;align-items:center;margin-top:6px;border-radius:calc(var(--r)*.8);background:var(--tint);color:var(--acc)}
-.att .open{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border:0;background:none;font-weight:600;text-align:left;text-decoration:none;overflow-wrap:anywhere}.att .i{width:18px;height:18px}
+.att .open{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border:0;background:none;font-weight:600;text-align:left;text-decoration:none;overflow-wrap:anywhere}.att .i{width:18px;height:18px}.att .open>span{flex:1}.att .open>b{display:flex;align-items:center;gap:4px;padding:0 10px 0 6px;font-weight:700}
 .day .chip{width:32px;height:32px}.day .chip .i{width:18px;height:18px}.group>p.hint{padding:12px 16px;border-bottom:1px solid var(--hair)}
 input[type=file]{display:block;width:100%;padding:10px;border:1.5px dashed color-mix(in srgb,var(--cink) 40%,transparent);border-radius:calc(var(--r)*.8);font-weight:450}
 input[type=file]::file-selector-button{margin-right:10px;min-height:34px;padding:4px 12px;border:0;border-radius:calc(var(--r)*.6);background:var(--tint);color:var(--acc);font:inherit;font-weight:650}
@@ -179,7 +179,7 @@ const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString
 const I={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',pen:'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',bin:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
  gear:'M4 7h7M17 7h3M4 17h3M13 17h7M14 4.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM10 14.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',box:'M3 4h18v5H3zM5 9v11h14V9M10 13h4',days:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 7.500v.1',food:'M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4',places:'M12 21c-5-6-7-9-7-12a7 7 0 0114 0c0 3-2 6-7 12zM12 11.500a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
  docs:'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7',check:'M4 4h16v16H4zM8 12l3 3 5-6',phone:'M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A15 15 0 014 5a1 1 0 011-1z',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1',
- bed:'M3 19V6M3 16h18v3M21 16v-3a3 3 0 00-3-3h-7v6M7 12.500a1.500 1.500 0 100-3 1.500 1.500 0 000 3z',shield:'M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM9 12l2 2 4-4',ticket:'M3 7h18v3.500a1.500 1.500 0 000 3V17H3v-3.500a1.500 1.500 0 000-3zM14 7v2M14 11v2M14 15v2',train:'M6 4h12v12H6zM6 10h12M9 13v.1M15 13v.1M8 16l-2 4M16 16l2 4',clip:'M20 11l-8 8a5 5 0 01-7-7l8-8a3.500 3.500 0 015 5l-8 8a1.500 1.500 0 01-2-2l7-7',left:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',save:'M12 3v12M8 11l4 4 4-4M5 19h14',load:'M12 15V4M8 8l4-4 4 4M5 19h14',ok:'M5 12l5 5L19 7',list:'M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1'};
+ bed:'M3 19V6M3 16h18v3M21 16v-3a3 3 0 00-3-3h-7v6M7 12.500a1.500 1.500 0 100-3 1.500 1.500 0 000 3z',shield:'M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM9 12l2 2 4-4',ticket:'M3 7h18v3.500a1.500 1.500 0 000 3V17H3v-3.500a1.500 1.500 0 000-3zM14 7v2M14 11v2M14 15v2',train:'M6 4h12v12H6zM6 10h12M9 13v.1M15 13v.1M8 16l-2 4M16 16l2 4',clip:'M20 11l-8 8a5 5 0 01-7-7l8-8a3.500 3.500 0 015 5l-8 8a1.500 1.500 0 01-2-2l7-7',go:'M5 12h14M13 6l6 6-6 6',left:'M15 5l-7 7 7 7',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',save:'M12 3v12M8 11l4 4 4-4M5 19h14',load:'M12 15V4M8 8l4-4 4 4M5 19h14',ok:'M5 12l5 5L19 7',list:'M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 /* plaatjes in tinten van de gekozen kleur: d = donker, m = midden, w = wit */
 const d='fill="var(--c)"',m='fill="color-mix(in srgb,var(--c) 68%,#fff)"',w='fill="#fff"',sun='<circle cx="312" cy="52" r="26" fill="#fff"/>';
@@ -318,11 +318,12 @@ const title=(p,i)=>`<button class="tt" data-do="edit" data-part="${esc(p.id)}" d
 /* afbeeldingen openen in de planner, pdf's in een nieuw tabblad, de rest wordt opgeslagen */
 const opener=(f,inner)=>{const u=fileUrl(f.file);return isImg(f.type)?`<button class="open" data-do="look" data-file="${esc(f.file)}">${inner}</button>`:`<a class="open" ${u?`href="${u}"`:''} ${SEE.test(f.type)?'target="_blank"':`download="${esc(f.fname)}"`}>${inner}</a>`};
 const sharer=(f,name)=>`<button class="ico" data-do="share" data-file="${esc(f.file)}" aria-label="${esc(name)} delen of opslaan" title="Delen of opslaan">${ic('share')}</button>`;
+/* zonder vertrekpunt rekent Google Maps vanaf de huidige locatie */
+const mapsRoute=q=>`<div class="att"><a class="open" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer" aria-label="Route naar ${esc(q)} in Google Maps">${ic('places')}<span>${esc(q)}</span><b>Route${ic('go')}</b></a></div>`;
 function item(p,i,o={}){
  const meta=[o.plan&&i.time&&`<span class="tm">${esc(i.time)}</span>`,o.from&&`<span>${ic(p.icon)}${esc(p.name)}</span>`,i.day&&!o.plan&&`<span>${ic('days')}${o.day}</span>`,i.booked&&`<span>${ic('ok')}Gereserveerd</span>`,
-  i.place&&`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.place)}" target="_blank" rel="noopener noreferrer">${ic('places')}${esc(i.place)}</a>`,
   i.phone&&`<a href="tel:${esc(i.phone.replace(/[^\d+]/g,''))}">${ic('phone')}${esc(i.phone)}</a>`,safe(i.link)&&`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${ic('link')}${esc(host(i.link))}</a>`].filter(Boolean).join('');
- return`<li class="item${o.plan&&i.done?' done':''}">${o.plan?tick(i):''}<div class="b">${title(p,i)}${i.text?`<p>${esc(i.text)}</p>`:''}${meta?`<div class="meta">${meta}</div>`:''}${(i.files||[]).map(f=>`<div class="att">${opener(f,`${ic('clip')}<span>${esc(f.fname)}</span>`)}${sharer(f,f.fname)}</div>`).join('')}</div></li>`;
+ return`<li class="item${o.plan&&i.done?' done':''}">${o.plan?tick(i):''}<div class="b">${title(p,i)}${i.text?`<p>${esc(i.text)}</p>`:''}${meta?`<div class="meta">${meta}</div>`:''}${i.place?mapsRoute(i.place):''}${(i.files||[]).map(f=>`<div class="att">${opener(f,`${ic('clip')}<span>${esc(f.fname)}</span>`)}${sharer(f,f.fname)}</div>`).join('')}</div></li>`;
 }
 const SHOW={
  days(t,p){
@@ -394,8 +395,8 @@ const bare=n=>n.replace(/\.\w{1,5}$/,'')||n;
 function itemForm(p,i,day,cat='overig'){
  const t=trip(),tid=t.id,pid=p.id,id=i?.id,v=i||{day:day||0,cat},k=p.kind;
  const dayF=`<div class="two"><label class="f"><span>Dag</span><select name="day"><option value="0">Nog geen dag</option>${Array.from({length:Math.max(nDays(t),v.day||0)},(_,n)=>n+1).map(n=>`<option value="${n}"${n===v.day?' selected':''}>Dag ${n}${dated(t)&&n<=nDays(t)?', '+dayName(t,n):''}</option>`).join('')}</select></label>${fld('time','Tijd',v.time,'type="time"')}</div>`;
- const text=`<label class="f"><span>${k==='info'?'Informatie':'Notitie'}</span><textarea name="text" maxlength="5000">${esc(v.text)}</textarea></label>`,place=fld('place','Adres of plek',v.place),link=fld('link','Website',v.link,'inputmode="url"'),phone=fld('phone','Telefoon',v.phone,'inputmode="tel"');
- const body={days:()=>fld('title','Activiteit',v.title)+dayF+place+link+text,info:()=>(p.cats?`<label class="f"><span>Rubriek</span><select name="cat">${Object.entries(CATS).map(([k,[l]])=>`<option value="${k}"${k===(v.cat||'overig')?' selected':''}>${l}</option>`).join('')}</select></label>`:'')+fld('title','Titel',v.title,`placeholder="Bijvoorbeeld ${CATS[p.cats&&v.cat||'overig'][3]}"`)
+ const text=`<label class="f"><span>${k==='info'?'Informatie':'Notitie'}</span><textarea name="text" maxlength="5000">${esc(v.text)}</textarea></label>`,place=fld('place','Locatie',v.place,'placeholder="Bijvoorbeeld Tower of London"','Een naam of adres. Tik er later op voor de route in Google Maps.'),link=fld('link','Website',v.link,'inputmode="url"'),phone=fld('phone','Telefoon',v.phone,'inputmode="tel"');
+ const body={days:()=>fld('title','Activiteit',v.title)+place+dayF+link+text,info:()=>(p.cats?`<label class="f"><span>Rubriek</span><select name="cat">${Object.entries(CATS).map(([k,[l]])=>`<option value="${k}"${k===(v.cat||'overig')?' selected':''}>${l}</option>`).join('')}</select></label>`:'')+fld('title','Titel',v.title,`placeholder="Bijvoorbeeld ${CATS[p.cats&&v.cat||'overig'][3]}"`)
    +`<fieldset><legend>Pdf's en foto's</legend>${(v.files||[]).map(f=>`<label class="tick"><input type="checkbox" name="keep" value="${esc(f.file)}" checked><span>${esc(f.fname)}</span></label>`).join('')}${v.files?.length?'<p class="hint">Haal het vinkje weg om een bestand te verwijderen.</p>':''}<input type="file" name="add" accept="application/pdf,image/*" multiple aria-label="Pdf's of foto's toevoegen"></fieldset>`
    +text+phone+place+link,
   places:()=>fld('title','Naam',v.title)+place+phone+link+dayF+`<label class="tick"><input type="checkbox" name="booked"${v.booked?' checked':''}>Gereserveerd</label>`+text,check:()=>fld('title','Naam',v.title),docs:()=>fld('title','Naam',v.title)}[k]();
@@ -408,7 +409,8 @@ function itemForm(p,i,day,cat='overig'){
    const big=more.find(a=>a.size>50e6);if(big)return`${big.name} is te groot (meer dan 50 MB).`;
    if(x.title)try{const got=await Promise.all(more.map(readFile));files=got.map(a=>a[0]);x.files=[...(v.files||[]).filter(a=>keep.includes(a.file)),...got.map(a=>a[1])]}catch{return'Het bestand kan niet worden gelezen.'}
   }
-  if(!x.title)return'Vul een naam in.';
+  if(!x.title&&x.place)x.title=x.place;
+  if(!x.title)return k==='days'?'Vul een activiteit of locatie in.':'Vul een naam in.';
   if(x.link&&!/^https?:\/\//i.test(x.link)){if(/^[a-z][\w+.-]*:(?!\d)/i.test(x.link))return'Een website begint met https://';x.link='https://'+x.link}
   if('day'in x)x.day=+x.day;if(k==='places')x.booked=!!x.booked;
   await change(()=>{const q=find();if(!q)return;const o=id&&q.items.find(a=>a.id===id);if(o)Object.assign(o,x);else q.items.push({id:uid(),...x})},files);
