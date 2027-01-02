@@ -186,6 +186,7 @@ button.chip{padding:0;border:0}.parts li{grid-template-columns:40px 1fr 36px 36p
 /* schuift binnen het formulier */
 .scr{position:relative;max-height:250px;overflow-y:auto;margin-top:8px;padding:3px 8px 8px 3px;overscroll-behavior:contain}.scr h3{margin:12px 0 6px;font-size:1rem;color:var(--dim)}.scr>div:first-child h3{margin-top:4px}
 .icons{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+.tl{display:grid;gap:16px}.tl li{list-style:none;display:grid;gap:8px}.tl b{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}.tl .end{display:flex;flex-wrap:wrap;gap:8px}.low .pill{margin-left:auto}
 .ver{color:var(--bdim)}.upd{display:grid;gap:10px;justify-items:start;margin-top:12px}
 #nt{display:grid;gap:12px}#nt:not(:empty){margin-bottom:16px}
 .note{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:14px;border-radius:calc(var(--r)*1.25);border:1px solid var(--hair);background:var(--card);color:var(--cink)}.note h2{font-size:1.1rem}.note p{color:var(--dim)}.note .end{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -202,7 +203,7 @@ button.chip{padding:0;border:0}.parts li{grid-template-columns:40px 1fr 36px 36p
 <script>
 'use strict';
 /* bij elke nieuwe versie ophogen, samen met NAME in sw.js */
-const VERSION=12;
+const VERSION=13;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,'0')).join('');
@@ -321,7 +322,7 @@ function paint(){const l=data.look,t=trip(),c=t?t.color:l.color,back=backOf(l),c
  s.fontSize=sized(l.size)+'%';s.colorScheme=on(card)==='#fff'?'dark':'light';$('meta[name=theme-color]').content=bannered()?l.bcolor:back;s.setProperty('--ban',l.bcolor);s.setProperty('--bon',on(l.bcolor))}
 sysDark.addEventListener('change',()=>paint());
 
-/* ---------- meldingen bovenaan: nieuwe versie en reservekopie ---------- */
+/* ---------- meldingen: nieuwe versie (ook op het hoofdscherm) en reservekopie (alleen bij Instellingen) ---------- */
 let newer=0,updating=false,checked=0;
 /* nodig na een wijziging, als de laatste kopie ouder is dan een maand of als het vertrek binnen een week is */
 function needCopy(){
@@ -333,7 +334,7 @@ function needCopy(){
 }
 const note=(icon,t,p,b)=>`<section class="note"><span class="chip">${ic(icon)}</span><div><h2>${t}</h2><p>${p}</p><div class="end">${b}</div></div></section>`;
 const notes=()=>(newer>VERSION?note('sync',`Versie ${newer} staat klaar`,'Je vakanties en documenten blijven staan.',`<button class="btn" data-do="update"${updating?' disabled':''}>${updating?'Bezig met updaten…':'Nu updaten'}</button>`):'')
- +(needCopy()?note('save','Maak een reservekopie',data.saved?`De laatste is van ${savedOn()}. Sindsdien is er iets veranderd.`:'Alles staat alleen op dit apparaat. Met een kopie raak je niets kwijt.','<button class="btn" data-do="backup">Kopie maken</button><button class="btn soft" data-do="later">Over een week</button>'):'');
+ +(inSets()&&needCopy()?note('save','Maak een reservekopie',data.saved?`De laatste is van ${savedOn()}. Sindsdien is er iets veranderd.`:'Alles staat alleen op dit apparaat. Met een kopie raak je niets kwijt.','<button class="btn" data-do="backup">Kopie maken</button><button class="btn soft" data-do="later">Over een week</button>'):'');
 const savedOn=()=>new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'long',year:'numeric'}).format(data.saved);
 const showNotes=()=>{const e=$('#nt');if(e)e.innerHTML=notes();const k=$('#sv');if(k)k.textContent=data.saved?`Laatste reservekopie: ${savedOn()}.`:'Er is nog geen reservekopie gemaakt.'};
 /* sw.js noemt het nummer van de versie die online staat */
@@ -471,8 +472,8 @@ function tripForm(t){
    else{const n={id:uid(),n:3,...set,parts:newParts()};if(await change(()=>data.trips.push(n),files)){navigator.storage?.persist?.().catch(()=>{});location.hash=url(n)}}
   },{focus:!t,ok:t?'Bewaren':'Vakantie toevoegen',del:t&&(()=>delTrip(id))});
 }
-function copyTrip(){
- const t=trip(),id=t.id,full=t.parts.filter(p=>p.items.length);
+function copyTrip(b){
+ const t=trip(b.dataset.id),id=t.id,full=t.parts.filter(p=>p.items.length);
  sheet('Vakantie kopiëren',fld('name','Bestemming',`${t.name} (kopie)`.slice(0,300))+`<div class="two">${fld('from','Van','','type="date"')}${fld('to','Tot en met','','type="date"')}</div><p class="hint">Je kunt de datums ook later invullen.</p>`
   +(full.length?`<fieldset><legend>Welke inhoud gaat mee?</legend>${full.map(p=>`<label class="tick"><input type="checkbox" name="parts" value="${esc(p.id)}"${p.kind==='check'?' checked':''}>${esc(p.name)}</label>`).join('')}</fieldset><p class="hint">De onderdelen zelf gaan altijd mee. Vinkjes op lijsten staan in de kopie weer uit.</p>`:''),
   async(x,f)=>{
@@ -560,7 +561,7 @@ function menu(){
  const list=coming();if(t&&!list.includes(t))list.unshift(t);
  g.innerHTML=`<div class="dh"><h2>Menu</h2><button class="ico" data-do="close" aria-label="Menu sluiten">${ic('x')}</button></div>
  <nav><a href="#/"${cur(!at)}>${ic('home')}Home</a>${list.length?`<h3>${t?'Geopende vakantie':'Vakanties'}</h3>${t?row(t):list.map(row).join('')}${t&&list.length>1?`<h3>Andere vakanties</h3>${list.filter(q=>q!==t).map(row).join('')}`:''}`:''}
- <div class="low"><a href="#/archief"${cur(at==='archief')}>${ic('box')}Archief</a><a href="#/instellingen"${cur(at==='instellingen')}>${ic('gear')}Instellingen</a></div></nav>`;
+ <div class="low"><a href="#/archief"${cur(at==='archief')}>${ic('box')}Archief</a><a href="#/instellingen"${cur(at==='instellingen')}>${ic('gear')}Instellingen${needCopy()?'<span class="pill">Reservekopie</span>':''}</a></div></nav>`;
  if(!g.open){g.showModal();g.scrollTop=0}
 }
 const openSets=new Set(['look']);
@@ -570,6 +571,7 @@ function settings(){
  +set('look','gear','Kleuren en letters',`<fieldset><legend>Tekstgrootte</legend><div class="step"><button type="button" data-do="textSize" data-by="-5" aria-label="Kleinere letters" style="font-size:14px">A</button><output id="ts">${sized(l.size)}%</output><button type="button" data-do="textSize" data-by="5" aria-label="Grotere letters" style="font-size:21px">A</button></div></fieldset>${R('mode','Weergave')}<p class="hint">Automatisch volgt de instelling van je apparaat.</p>${colors('color','Hoofdkleur',l.color,COLORS)}${colors('back','Achtergrond bij lichte weergave',l.back,BACKS)}${R('font','Lettertype')}${R('round','Hoeken')}`)
  +set('ban','camera','Banner bovenaan',`<div id="pv">${banner()}</div>${fld('title','Titel',l.title)}${fld('sub','Tekst eronder',l.sub,'','Laat leeg als je geen tekst wilt.')}${colors('bcolor','Kleur van de banner',l.bcolor,[['Donkerblauw','#14305c'],...COLORS])}${R('banner','Soort banner')}${pics('bscene',l.bscene)}<label class="f"><span>Of een eigen foto</span><input type="file" id="bfile" accept="image/*"></label>${l.bphoto?`<button class="btn soft" data-do="noBanner">${ic('bin')}Eigen foto weghalen</button>`:''}`)
  +set('trips','home','Vakanties op het hoofdscherm',`${R('blocks','Stijl')}${R('cols','Aantal op een rij')}${R('count','Aftelling, zoals "Nog 40 dagen"')}${R('tools','Knoppen voor aanpassen en verwijderen')}<p class="hint">De kleur of foto van een vakantie kies je met het potlood op het blok.</p>`)
+ +set('share','copy','Vakantie kopiëren of als pdf',data.trips.length?`<ul class="tl">${[...coming(),...archive()].map(t=>`<li><b><i class="dot" style="--c:${t.color}"></i>${esc(t.name)}</b><div class="end"><button class="btn soft" data-do="copyTrip" data-id="${esc(t.id)}" aria-label="${esc(t.name)} kopiëren">${ic('copy')}Kopiëren</button><button class="btn soft" data-do="pdf" data-id="${esc(t.id)}" aria-label="${esc(t.name)} als pdf">${ic('docs')}Pdf maken</button></div></li>`).join('')}</ul>`:'<p class="hint">Voeg eerst een vakantie toe.</p>')
  +set('tiles','list','Onderdelen in een vakantie',`${R('tiles','Stijl')}${R('tcols','Aantal op een rij')}<fieldset><legend>Standaard in een nieuwe vakantie</legend>${START.map(([n])=>`<label class="tick"><input type="checkbox" name="std" value="${n}"${!l.std||l.std.includes(n)?' checked':''}>${n}</label>`).join('')}</fieldset><p class="hint">Naam, icoon, kleur en volgorde kies je per vakantie bij "Onderdelen aanpassen".</p>`)
  +set('cats','shield','Rubrieken bij Belangrijk',Object.keys(CATS).map(k=>`<label class="f"><span>${CATS[k][0]}</span><input data-cat-name="${k}" value="${esc(l.cats?.[k]||'')}" placeholder="${CATS[k][0]}" maxlength="60" autocomplete="off"></label>`).join('')+'<p class="hint">Vul een eigen naam in. Laat leeg voor de gewone naam.</p>')
  +set('route','places','Route in Google Maps',`${R('route','Vervoer')}`)
@@ -662,8 +664,8 @@ async function makePdf(t,ids){
  const n=doc.getNumberOfPages();for(let a=1;a<=n;a++){doc.setPage(a);doc.setFont('Noto','normal').setFontSize(8.5).setTextColor(soft);doc.text(title.slice(0,70),L,289);doc.text(`${a} van ${n}`,L+W,289,{align:'right'})}
  doc.setProperties({title});return{blob:doc.output('blob'),name:(t.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Vakantie')+'.pdf',lost};
 }
-function pdfForm(){
- const t=trip(),id=t.id,list=t.parts.filter(p=>p.kind!=='docs');
+function pdfForm(b){
+ const t=trip(b.dataset.id),id=t.id,list=t.parts.filter(p=>p.kind!=='docs');
  if(!list.length)return toast('Deze vakantie heeft nog geen onderdelen voor een pdf.');
  sheet('Pdf maken en delen',`<fieldset><legend>Wat komt erin?</legend>${list.map(p=>`<label class="tick"><input type="checkbox" name="parts" value="${esc(p.id)}"${p.kind==='info'?'':' checked'}>${esc(p.name)}</label>`).join('')}</fieldset>${list.some(p=>p.kind==='info')?'<p class="hint">Informatie zoals Belangrijk staat standaard uit, omdat daar persoonlijke gegevens in kunnen staan.</p>':''}<p class="hint">Tickets en documenten zelf gaan niet mee.</p>`,async(x,f)=>{
   const ids=new FormData(f).getAll('parts');if(!ids.length)return'Kies minstens één onderdeel.';
